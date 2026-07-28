@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ConceptDetailPanel } from './components/ConceptDetailPanel.tsx'
 import { ConceptListView } from './components/ConceptListView.tsx'
 import { ConceptMap } from './components/ConceptMap.tsx'
+import { LandingPage } from './components/landing/LandingPage.tsx'
 import { ModeNavigation } from './components/ModeNavigation.tsx'
 import { concepts, conceptsById } from './data/concepts.ts'
 import type { ViewMode } from './types/map.ts'
@@ -10,18 +11,32 @@ import { createMapEdges } from './utils/layoutConcepts.ts'
 import './styles/app.css'
 
 type HashState = {
+  page: 'home' | 'atlas'
   mode: ViewMode
   selectedConceptId: string | null
 }
 
 function readHash(): HashState {
   const [rawMode, rawValue] = window.location.hash.replace(/^#/, '').split('/')
+  if (
+    !rawMode ||
+    rawMode === 'home' ||
+    (rawMode !== 'map' && rawMode !== 'list')
+  ) {
+    return {
+      page: 'home',
+      mode: 'map',
+      selectedConceptId: null,
+    }
+  }
+
   const requestedMode: ViewMode = rawMode === 'list' ? 'list' : 'map'
   const candidateId = rawValue ? decodeURIComponent(rawValue) : null
   const selectedConceptId =
     candidateId && conceptsById.has(candidateId) ? candidateId : null
 
   return {
+    page: 'atlas',
     mode: selectedConceptId ? 'map' : requestedMode,
     selectedConceptId,
   }
@@ -29,6 +44,7 @@ function readHash(): HashState {
 
 function App() {
   const [initialHash] = useState(() => readHash())
+  const [page, setPage] = useState(initialHash.page)
   const [mode, setMode] = useState<ViewMode>(initialHash.mode)
   const [selectedConceptId, setSelectedConceptId] = useState<string | null>(
     initialHash.selectedConceptId,
@@ -45,10 +61,11 @@ function App() {
     : null
 
   useEffect(() => {
-    if (!window.location.hash) window.history.replaceState(null, '', '#map')
+    if (!window.location.hash) window.history.replaceState(null, '', '#home')
 
     function handleLocationChange() {
       const next = readHash()
+      setPage(next.page)
       setMode(next.mode)
       setSelectedConceptId(next.selectedConceptId)
       setHoveredConceptId(null)
@@ -86,12 +103,32 @@ function App() {
   }
 
   function changeMode(nextMode: ViewMode) {
+    setPage('atlas')
     setMode(nextMode)
     setSelectedConceptId(null)
     setHoveredConceptId(null)
     setHoveredRelationId(null)
     setConceptHistory([])
     writeHash(nextMode, null)
+  }
+
+  function enterAtlas() {
+    setPage('atlas')
+    setMode('map')
+    setSelectedConceptId(null)
+    setHoveredConceptId(null)
+    setHoveredRelationId(null)
+    setConceptHistory([])
+    writeHash('map', null)
+  }
+
+  function returnHome() {
+    setPage('home')
+    setSelectedConceptId(null)
+    setHoveredConceptId(null)
+    setHoveredRelationId(null)
+    setConceptHistory([])
+    window.history.pushState(null, '', '#home')
   }
 
   function selectConcept(conceptId: string) {
@@ -143,23 +180,33 @@ function App() {
     })
   }
 
+  if (page === 'home') {
+    return <LandingPage onEnter={enterAtlas} />
+  }
+
   return (
     <div className={`site-shell ${selectedConcept ? 'site-shell--focus' : ''}`}>
       <div className="site-content">
         <a className="skip-link" href="#main-content">跳到主要内容</a>
         <header className="site-header">
-          <a
-            className="site-brand"
-            href="#map"
-            onClick={(event) => {
-              event.preventDefault()
-              changeMode('map')
-            }}
-          >
-            <span>Hannah Arendt</span>
-            <strong>CONCEPT MAP</strong>
-            <small>概念地图</small>
-          </a>
+          <div className="site-header__identity">
+            <button className="home-link" onClick={returnHome} type="button">
+              <span aria-hidden="true">←</span>
+              返回首页
+            </button>
+            <a
+              className="site-brand"
+              href="#map"
+              onClick={(event) => {
+                event.preventDefault()
+                changeMode('map')
+              }}
+            >
+              <span>Hannah Arendt</span>
+              <strong>CONCEPT MAP</strong>
+              <small>概念地图</small>
+            </a>
+          </div>
           <ModeNavigation mode={mode} onChange={changeMode} />
         </header>
 
