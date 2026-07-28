@@ -1,4 +1,4 @@
-import type { Concept } from '../types/concept.ts'
+import type { NodeConcept } from '../types/concept.ts'
 import type { MapNode } from '../types/map.ts'
 
 const stageLabels = {
@@ -8,7 +8,7 @@ const stageLabels = {
 } as const
 
 type ConceptTooltipProps = {
-  concept: Concept
+  concept: NodeConcept
   node: MapNode
   mapWidth: number
 }

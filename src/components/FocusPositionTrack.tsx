@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Concept, Stage, StageWeights } from '../types/concept.ts'
+import type { NodeConcept, Stage, StageWeights } from '../types/concept.ts'
 
 const stages: Stage[] = ['labor', 'work', 'action']
 
@@ -9,7 +9,7 @@ const stageLabels: Record<Stage, string> = {
   action: 'ACTION',
 }
 
-function getVisibleStages(concept: Concept): Stage[] {
+function getVisibleStages(concept: NodeConcept): Stage[] {
   return stages.filter(
     (stage) =>
       concept.stageWeights[stage] > 0 ||
@@ -45,7 +45,7 @@ function getWeightedPosition(
 }
 
 type FocusPositionTrackProps = {
-  concept: Concept
+  concept: NodeConcept
 }
 
 export function FocusPositionTrack({ concept }: FocusPositionTrackProps) {

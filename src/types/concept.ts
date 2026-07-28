@@ -1,6 +1,10 @@
 export type Stage = 'labor' | 'work' | 'action'
 
-export type ConceptKind = 'foundation' | 'concept' | 'structural'
+export type ConceptKind =
+  | 'meta-foundation'
+  | 'foundation'
+  | 'concept'
+  | 'structural'
 
 export type RelationType =
   | 'responds_to'
@@ -25,6 +29,10 @@ export type RelationType =
   | 'shifts_toward'
   | 'can_regress_to'
   | 'threatens'
+  | 'builds'
+  | 'grounds'
+  | 'renews'
+  | 'supports'
 
 export type StageWeights = Record<Stage, number>
 
@@ -40,19 +48,15 @@ export type Relation = {
   targetId: string
   type: RelationType
   description: string
+  tier?: 1 | 2
 }
 
-export type Concept = {
+type ConceptBase = {
   id: string
   labelEn: string
   labelZh: string
   index: number
-  kind: ConceptKind
   definition: string
-  primaryStage: Stage
-  stageWeights: StageWeights
-  positionShift: PositionShift
-  visualType: VisualType
   arendtView: string[]
   designExtension: string[]
   currentPosition: string
@@ -62,4 +66,69 @@ export type Concept = {
   visualizationHint: string
   sources: string[]
   relations: Relation[]
+}
+
+export type WorldDetail = {
+  natureDistinction: {
+    earthNature: string[]
+    world: string[]
+    example: string
+  }
+  layers: Array<{
+    title: string
+    paragraphs: string[]
+    points?: string[]
+  }>
+  activityRelations: Array<{
+    conceptId: 'labor' | 'work' | 'action'
+    purpose: string
+    relation: string
+    description: string
+  }>
+  plazaCase: string[]
+  worldlessness: {
+    definition: string
+    manifestations: string[]
+    humanRightsNote: string
+  }
+  designLayers: Array<{
+    title: string
+    introduction: string
+    questions: string[]
+  }>
+  relatedConceptIds: {
+    primary: string[]
+    secondary: string[]
+  }
+  visualizationExtension: {
+    component: string
+    status: 'reserved'
+    data: {
+      object: string
+      perspectives: string[]
+      modes: string[]
+    }
+  }
+}
+
+export type NodeConcept = ConceptBase & {
+  kind: Exclude<ConceptKind, 'meta-foundation'>
+  displayMode?: 'node'
+  primaryStage: Stage
+  stageWeights: StageWeights
+  positionShift: PositionShift
+  visualType: VisualType
+}
+
+export type MetaFoundationConcept = ConceptBase & {
+  kind: 'meta-foundation'
+  displayMode: 'field'
+  visualType: 'meta-foundation-field'
+  worldDetail: WorldDetail
+}
+
+export type Concept = NodeConcept | MetaFoundationConcept
+
+export function isNodeConcept(concept: Concept): concept is NodeConcept {
+  return concept.kind !== 'meta-foundation'
 }

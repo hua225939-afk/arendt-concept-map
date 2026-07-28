@@ -7,6 +7,11 @@ const groups: Array<{
   description: string
 }> = [
   {
+    kind: 'meta-foundation',
+    title: '元地基场域',
+    description: 'World 横跨三种活动维度，是共同生活展开的总体场域，而非第四个阶段。',
+  },
+  {
     kind: 'foundation',
     title: '理论地基',
     description: 'Labor、Work、Action 构成积极生活的三种根本活动。',
@@ -35,10 +40,12 @@ export function ConceptListView({ concepts, onSelect }: ConceptListViewProps) {
         <p className="page-header__eyebrow">Concept Data · List View</p>
         <h1>阿伦特概念索引</h1>
         <p className="page-header__summary">
-          临时概念索引被完整保留为列表模式，可用于核对十三个节点的内容、阶段位置与出处。
+          完整索引可用于核对十四个概念的内容、理论位置与出处；World
+          作为总体场域置于三种地基活动之前。
         </p>
         <dl className="page-header__stats">
           <div><dt>节点</dt><dd>{concepts.length}</dd></div>
+          <div><dt>总体场域</dt><dd>{concepts.filter((item) => item.kind === 'meta-foundation').length}</dd></div>
           <div><dt>基础概念</dt><dd>{concepts.filter((item) => item.kind === 'foundation').length}</dd></div>
           <div><dt>正式概念</dt><dd>{concepts.filter((item) => item.kind === 'concept').length}</dd></div>
           <div><dt>结构节点</dt><dd>{concepts.filter((item) => item.kind === 'structural').length}</dd></div>
@@ -64,4 +71,3 @@ export function ConceptListView({ concepts, onSelect }: ConceptListViewProps) {
     </main>
   )
 }
-

@@ -1,10 +1,13 @@
-import type { KeyboardEvent } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import type { KeyboardEvent, RefCallback } from 'react'
 import { conceptIconMap } from '../data/conceptIcons.ts'
-import type { Concept } from '../types/concept.ts'
+import type { NodeConcept } from '../types/concept.ts'
 import type { MapNode } from '../types/map.ts'
 
+export type MapRevealState = 'hidden' | 'revealing' | 'visible'
+
 type ConceptNodeProps = {
-  concept: Concept
+  concept: NodeConcept
   node: MapNode
   isSelected: boolean
   isRelated: boolean
@@ -14,6 +17,9 @@ type ConceptNodeProps = {
   onSelect: (conceptId: string) => void
   onNavigate: (conceptId: string, key: string) => void
   isFocusMode: boolean
+  revealIndex: number
+  revealState: MapRevealState
+  transitionAnchorRef?: RefCallback<SVGCircleElement>
 }
 
 const stageColors = {
@@ -21,6 +27,13 @@ const stageColors = {
   work: '#547b70',
   action: '#5d67a7',
 } as const
+
+const focusLabelLines: Partial<Record<string, [string, string]>> = {
+  fabrication: ['FABRI', 'CATION'],
+  'human-rights': ['HUMAN', 'RIGHTS'],
+  'common-world': ['COMMON', 'WORLD'],
+  'homo-faber': ['HOMO', 'FABER'],
+}
 
 export function ConceptNode({
   concept,
@@ -33,7 +46,11 @@ export function ConceptNode({
   onSelect,
   onNavigate,
   isFocusMode,
+  revealIndex,
+  revealState,
+  transitionAnchorRef,
 }: ConceptNodeProps) {
+  const reducedMotion = useReducedMotion()
   const circumference = 2 * Math.PI * (node.radius + 5)
   const weights = [
     ['labor', concept.stageWeights.labor],
@@ -42,8 +59,18 @@ export function ConceptNode({
   ] as const
   let offset = 0
   const ConceptIcon = conceptIconMap[concept.id]
-  const iconSize = isFocusMode && !isSelected ? 12 : isSelected ? 19 : 15
+  const iconSize = isFocusMode
+    ? isSelected ? 27 : 18
+    : isSelected ? 19 : 15
+  const isLongFocusLabel = isFocusMode && Boolean(focusLabelLines[concept.id])
+  const relatedLabelLines =
+    isFocusMode && !isSelected ? focusLabelLines[concept.id] : undefined
   const glassGradientId = `concept-glass-${concept.id}`
+  const isFoundation = concept.kind === 'foundation'
+  const isRevealed = revealState !== 'hidden'
+  const revealDelay = isFoundation
+    ? 0.3 + revealIndex * 0.12
+    : 0.75 + Math.max(0, revealIndex - 3) * 0.075
 
   function handleKeyDown(event: KeyboardEvent<SVGGElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -69,6 +96,8 @@ export function ConceptNode({
         isRelated ? 'is-related' : '',
         isHovered ? 'is-hovered' : '',
         isDimmed ? 'is-dimmed' : '',
+        isLongFocusLabel ? 'has-long-label' : '',
+        relatedLabelLines ? 'has-multiline-label' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -92,63 +121,112 @@ export function ConceptNode({
           </linearGradient>
         </defs>
       )}
-      <circle className="concept-node__halo" r={node.radius + 10} />
-      <circle
-        className="concept-node__body"
-        r={node.radius}
-        style={isFocusMode && isRelated
-          ? { fill: `url(#${glassGradientId})` }
-          : undefined}
-      />
-
-      {weights.map(([stage, weight]) => {
-        const dashLength = circumference * weight
-        const dashOffset = -offset
-        offset += dashLength
-        return (
-          <circle
-            className="concept-node__weight-ring"
-            cx="0"
-            cy="0"
-            fill="none"
-            key={stage}
-            r={node.radius + 5}
-            stroke={stageColors[stage]}
-            strokeDasharray={`${dashLength} ${circumference - dashLength}`}
-            strokeDashoffset={dashOffset}
-            strokeWidth="3"
-            transform="rotate(-90)"
-          />
-        )
-      })}
-
-      {ConceptIcon && (
-        <ConceptIcon
+      {isFoundation && (
+        <circle
           aria-hidden="true"
-          className="concept-node__icon"
-          focusable="false"
-          height={iconSize}
-          strokeWidth={1.6}
-          width={iconSize}
-          x={-iconSize / 2}
-          y={isFocusMode && isRelated ? -22 : isFocusMode ? -30 : -25}
+          className="concept-node__transition-anchor"
+          r={node.radius}
+          ref={transitionAnchorRef}
         />
       )}
-      <text className="concept-node__en" textAnchor="middle" y={isFocusMode ? 2 : 1}>
-        {concept.labelEn.toUpperCase()}
-      </text>
-      <text className="concept-node__zh" textAnchor="middle" y={isFocusMode ? 19 : 17}>
-        {concept.labelZh}
-      </text>
-      {isFocusMode && isRelated && (
+      <motion.g
+        animate={
+          isRevealed
+            ? { opacity: 1, scale: 1, y: 0 }
+            : { opacity: 0, scale: 0.94, y: 10 }
+        }
+        initial={false}
+        transition={{
+          delay:
+            revealState === 'revealing' && !reducedMotion
+              ? revealDelay
+              : 0,
+          duration:
+            revealState === 'revealing' && !reducedMotion
+              ? 0.42
+              : 0,
+          ease: [0.22, 0.72, 0.25, 1],
+        }}
+      >
+        <circle
+          className="concept-node__hit"
+          r={
+            isFocusMode
+              ? isSelected ? node.radius + 8 : node.radius
+              : node.radius + 10
+          }
+        />
+        <circle className="concept-node__halo" r={node.radius + 10} />
+        <circle
+          className="concept-node__body"
+          r={node.radius}
+          style={isFocusMode && isRelated
+            ? { fill: `url(#${glassGradientId})` }
+            : undefined}
+        />
+
+        {weights.map(([stage, weight]) => {
+          const dashLength = circumference * weight
+          const dashOffset = -offset
+          offset += dashLength
+          return (
+            <circle
+              className="concept-node__weight-ring"
+              cx="0"
+              cy="0"
+              fill="none"
+              key={stage}
+              r={node.radius + 5}
+              stroke={stageColors[stage]}
+              strokeDasharray={`${dashLength} ${circumference - dashLength}`}
+              strokeDashoffset={dashOffset}
+              strokeWidth="3"
+              transform="rotate(-90)"
+            />
+          )
+        })}
+
+        {ConceptIcon && (
+          <ConceptIcon
+            aria-hidden="true"
+            className="concept-node__icon"
+            focusable="false"
+            height={iconSize}
+            strokeWidth={1.6}
+            width={iconSize}
+            x={-iconSize / 2}
+            y={isFocusMode ? isSelected ? -44 : -30 : -25}
+          />
+        )}
         <text
-          className={`concept-node__stage concept-node__stage--${concept.primaryStage}`}
+          className="concept-node__en"
           textAnchor="middle"
-          y={node.radius + 15}
+          y={isFocusMode ? isSelected ? 3 : relatedLabelLines ? -2 : 5 : 1}
         >
-          {concept.primaryStage.toUpperCase()}
+          {relatedLabelLines ? (
+            <>
+              <tspan x="0">{relatedLabelLines[0]}</tspan>
+              <tspan dy="14" x="0">{relatedLabelLines[1]}</tspan>
+            </>
+          ) : concept.labelEn.toUpperCase()}
         </text>
-      )}
+        <text
+          className="concept-node__zh"
+          textAnchor="middle"
+          y={isFocusMode ? isSelected ? 29 : relatedLabelLines ? 31 : 25 : 17}
+        >
+          {concept.labelZh}
+        </text>
+        {isFocusMode && isRelated && (
+          <text
+            className={`concept-node__stage concept-node__stage--${concept.primaryStage}`}
+            textAnchor="middle"
+            y={node.radius + 18}
+          >
+            {concept.primaryStage.toUpperCase()}
+          </text>
+        )}
+      </motion.g>
     </g>
   )
 }

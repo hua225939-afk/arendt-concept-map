@@ -11,10 +11,9 @@
   overflow: hidden;
   padding: 1.5rem clamp(1.25rem, 3vw, 3rem) 1.25rem;
   color: #27231f;
-  background: #e8e0d2;
+  background: transparent;
 }
 
-.landing-page::before,
 .landing-page::after {
   position: absolute;
   z-index: -1;
@@ -22,31 +21,9 @@
   pointer-events: none;
 }
 
-.landing-page::before {
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgb(39 35 31 / 3%) 1px, transparent 1px) 0 0 / 4.8rem 100%,
-    linear-gradient(rgb(39 35 31 / 2.5%) 1px, transparent 1px) 0 0 / 100% 4.8rem;
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-}
-
 .landing-page::after {
   inset: 0.55rem;
   border: 1px solid rgb(39 35 31 / 28%);
-}
-
-.landing-page__noise {
-  position: absolute;
-  z-index: 10;
-  inset: 0;
-  opacity: 0.14;
-  background-image:
-    radial-gradient(circle at 12% 17%, #27231f 0 0.5px, transparent 0.7px),
-    radial-gradient(circle at 71% 42%, #824d40 0 0.45px, transparent 0.75px);
-  background-position: 0 0, 0.8rem 0.65rem;
-  background-size: 0.24rem 0.24rem, 0.31rem 0.31rem;
-  mix-blend-mode: multiply;
-  pointer-events: none;
 }
 
 .landing-masthead,
@@ -97,6 +74,10 @@
   z-index: -1;
   inset: 4% 10% 2%;
   border: 1px solid rgb(39 35 31 / 52%);
+}
+
+.landing-stage__frame--copied {
+  opacity: 0;
 }
 
 .landing-stage__frame::before,
@@ -196,6 +177,7 @@
   mix-blend-mode: multiply;
   filter: blur(0.45px);
   animation: field-breathe 12s ease-in-out infinite alternate;
+  transition: opacity 80ms linear;
 }
 
 .vintage-color-fields__field--labor {
@@ -338,24 +320,44 @@
   transform: translateY(-2px);
 }
 
-.landing-page--leaving .vintage-color-fields__field--labor {
-  transform: translate(-132%, -54%) rotate(-18deg);
+.enter-atlas-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
 }
 
-.landing-page--leaving .vintage-color-fields__field--work {
-  opacity: 0.04;
-  transform: translate(-50%, -46%) scale(1.1);
+.landing-page--forward-transition .vintage-color-fields {
+  transition: none;
 }
 
-.landing-page--leaving .vintage-color-fields__field--action {
-  transform: translate(35%, -53%) rotate(20deg);
+.landing-page--forward-transition .vintage-color-fields__field {
+  animation-play-state: paused;
 }
 
-.landing-page--leaving .landing-typography,
-.landing-page--leaving .reader-designer,
-.landing-page--leaving .landing-footer {
+.vintage-color-fields--copied .vintage-color-fields__field {
   opacity: 0;
-  transition: opacity 360ms ease;
+}
+
+.landing-masthead,
+.landing-side-index,
+.landing-stage__typography,
+.landing-stage__figure,
+.landing-footer,
+.vintage-color-fields__label {
+  transition:
+    opacity 280ms ease,
+    filter 280ms ease,
+    transform 280ms ease;
+}
+
+.landing-page--forward-transition .landing-masthead,
+.landing-page--forward-transition .landing-side-index,
+.landing-page--forward-transition .landing-stage__typography,
+.landing-page--forward-transition .landing-stage__figure,
+.landing-page--forward-transition .landing-footer,
+.landing-page--forward-transition .vintage-color-fields__label {
+  filter: blur(2px);
+  opacity: 0;
+  transform: translateY(-5px);
 }
 
 @keyframes field-breathe {
@@ -505,10 +507,12 @@
     animation: none;
   }
 
-  .landing-page--leaving .vintage-color-fields__field,
-  .landing-page--leaving .landing-typography,
-  .landing-page--leaving .reader-designer,
-  .landing-page--leaving .landing-footer {
+  .landing-page--forward-transition .landing-masthead,
+  .landing-page--forward-transition .landing-side-index,
+  .landing-page--forward-transition .landing-stage__typography,
+  .landing-page--forward-transition .landing-stage__figure,
+  .landing-page--forward-transition .landing-footer,
+  .landing-page--forward-transition .vintage-color-fields__label {
     transition: none;
   }
 }

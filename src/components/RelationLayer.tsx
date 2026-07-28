@@ -5,6 +5,8 @@ import {
   relationSemanticLabels,
 } from '../data/relationSemantics.ts'
 import { relationTypeLabels, type MapEdge, type MapNode } from '../types/map.ts'
+import { getNodeBoundaryPoint } from '../utils/layoutConcepts.ts'
+import type { MapRevealState } from './ConceptNode.tsx'
 
 type RelationLayerProps = {
   conceptsById: ReadonlyMap<string, Concept>
@@ -16,6 +18,8 @@ type RelationLayerProps = {
   hoveredRelationId: string | null
   onHoverRelation: (relationId: string | null) => void
   showInlineLabels: boolean
+  minimumInlineLabelDistance?: number
+  revealState?: MapRevealState
 }
 
 const semantics = Object.keys(relationSemanticLabels) as Array<
@@ -32,9 +36,11 @@ export function RelationLayer({
   hoveredRelationId,
   onHoverRelation,
   showInlineLabels,
+  minimumInlineLabelDistance = 0,
+  revealState = 'visible',
 }: RelationLayerProps) {
   return (
-    <g className="relation-layer">
+    <g className={`relation-layer relation-layer--${revealState}`}>
       <defs>
         {semantics.map((semantic) => (
           <marker
@@ -53,7 +59,7 @@ export function RelationLayer({
         ))}
       </defs>
 
-      {edges.map((edge) => {
+      {edges.map((edge, edgeIndex) => {
         const source = nodesById.get(edge.sourceId)
         const target = nodesById.get(edge.targetId)
         if (!source || !target) return null
@@ -68,15 +74,18 @@ export function RelationLayer({
           : activeId
             ? !isConnected
             : true
-        const dx = target.x - source.x
-        const dy = target.y - source.y
-        const distance = Math.hypot(dx, dy) || 1
-        const startX = source.x + (dx / distance) * source.radius
-        const startY = source.y + (dy / distance) * source.radius
-        const endX = target.x - (dx / distance) * (target.radius + 8)
-        const endY = target.y - (dy / distance) * (target.radius + 8)
+        const start = getNodeBoundaryPoint(source, target.x, target.y)
+        const end = getNodeBoundaryPoint(target, source.x, source.y, 8)
+        const startX = start.x
+        const startY = start.y
+        const endX = end.x
+        const endY = end.y
         const midX = (startX + endX) / 2
         const midY = (startY + endY) / 2
+        const centerDistance = Math.hypot(
+          target.x - source.x,
+          target.y - source.y,
+        )
         const sourceConcept = conceptsById.get(edge.sourceId)
         const targetConcept = conceptsById.get(edge.targetId)
         const tooltipWidth = 292
@@ -124,7 +133,21 @@ export function RelationLayer({
               y1={startY}
               y2={endY}
             />
-            {showInlineLabels && isConnected && !isInspected && (
+            {revealState === 'revealing' && (
+              <line
+                className="relation__reveal-line"
+                pathLength="1"
+                style={{ animationDelay: `${600 + edgeIndex * 22}ms` }}
+                x1={startX}
+                x2={endX}
+                y1={startY}
+                y2={endY}
+              />
+            )}
+            {showInlineLabels &&
+              centerDistance >= minimumInlineLabelDistance &&
+              isConnected &&
+              !isInspected && (
               <g className="relation__label" transform={`translate(${midX} ${midY})`}>
                 <rect height="22" rx="11" width="84" x="-42" y="-11" />
                 <text dy="0.35em" textAnchor="middle">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Concept } from '../types/concept.ts'
+import type { NodeConcept } from '../types/concept.ts'
 import type { MapNode } from '../types/map.ts'
 import {
   focusStageAnchorRatios,
@@ -9,7 +9,7 @@ import {
 } from '../utils/layoutConcepts.ts'
 
 type PositionTrajectoryLayerProps = {
-  concepts: readonly Concept[]
+  concepts: readonly NodeConcept[]
   nodesById: ReadonlyMap<string, MapNode>
   selectedConceptId: string | null
   showAll: boolean

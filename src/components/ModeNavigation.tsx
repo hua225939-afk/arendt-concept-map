@@ -18,6 +18,12 @@ const modes: Array<{
     labelZh: '概念列表',
     description: '按类型核对全部概念',
   },
+  {
+    id: 'guide',
+    labelEn: 'GUIDED READING',
+    labelZh: '导读模式',
+    description: '沿九个问题理解世界与积极生活',
+  },
 ]
 
 type ModeNavigationProps = {

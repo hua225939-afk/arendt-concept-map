@@ -19,6 +19,29 @@ export function validateConcepts(concepts: readonly Concept[]): void {
   }
 
   for (const concept of concepts) {
+    if (!concept.definition.trim()) {
+      errors.push(`概念缺少定义：${concept.id}`)
+    }
+    if (concept.arendtView.length === 0) {
+      errors.push(`概念缺少阿伦特论述：${concept.id}`)
+    }
+    if (concept.designExtension.length === 0) {
+      errors.push(`概念缺少设计引申：${concept.id}`)
+    }
+    if (!concept.currentPosition.trim() || !concept.desiredPosition.trim()) {
+      errors.push(`概念缺少现实位置或应然方向：${concept.id}`)
+    }
+    if (!concept.reflection.trim() || !concept.caseStudy.trim()) {
+      errors.push(`概念缺少个人思考或设计案例：${concept.id}`)
+    }
+    if (concept.sources.length === 0) {
+      errors.push(`概念缺少出处：${concept.id}`)
+    }
+
+    if (concept.kind === 'meta-foundation') {
+      continue
+    }
+
     if (!stages.includes(concept.primaryStage)) {
       errors.push(`primaryStage 非法：${concept.id} -> ${String(concept.primaryStage)}`)
     }
@@ -50,25 +73,9 @@ export function validateConcepts(concepts: readonly Concept[]): void {
       errors.push(`概念缺少现实到应然的转向原因：${concept.id}`)
     }
 
-    if (!concept.definition.trim()) {
-      errors.push(`概念缺少定义：${concept.id}`)
-    }
-    if (concept.arendtView.length === 0) {
-      errors.push(`概念缺少阿伦特论述：${concept.id}`)
-    }
-    if (concept.designExtension.length === 0) {
-      errors.push(`概念缺少设计引申：${concept.id}`)
-    }
-    if (!concept.currentPosition.trim() || !concept.desiredPosition.trim()) {
-      errors.push(`概念缺少现实位置或应然方向：${concept.id}`)
-    }
-    if (!concept.reflection.trim() || !concept.caseStudy.trim()) {
-      errors.push(`概念缺少个人思考或设计案例：${concept.id}`)
-    }
-    if (concept.sources.length === 0) {
-      errors.push(`概念缺少出处：${concept.id}`)
-    }
+  }
 
+  for (const concept of concepts) {
     for (const relation of concept.relations) {
       if (!ids.has(relation.targetId)) {
         errors.push(`关系目标不存在：${concept.id} -> ${relation.targetId}`)

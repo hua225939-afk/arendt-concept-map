@@ -21,6 +21,194 @@ function normalizedWeights(
 
 export const concepts: Concept[] = [
   {
+    id: 'world',
+    labelEn: 'World',
+    labelZh: '世界',
+    index: 0,
+    kind: 'meta-foundation',
+    displayMode: 'field',
+    visualType: 'meta-foundation-field',
+    definition:
+      '世界是由持久之物、公共制度、共同记忆以及人与人之间的言说和行动共同构成的“共同现实”。它把我们联系起来，又保留彼此的差异。',
+    arendtView: [
+      '“世界”不是地球、自然界，也不只是“人类社会”，而是由人共同建造、共同使用，并能够把不同的人连接起来的持久公共空间。',
+      '世界像一张置于人们之间的桌子：它把人聚集起来，同时让每个人保有自己的位置、观点与差异。',
+      '个人生命短暂，世界却应当通过器物、制度、艺术、记录与公共记忆连接过去、现在和未来。',
+    ],
+    designExtension: [
+      '设计并不只是制造供个人使用的产品，也在塑造人们如何相遇、如何看见同一个对象，以及哪些议题能够进入公共讨论。换句话说，设计也是一种“建造世界”的活动。',
+    ],
+    currentPosition:
+      '在消费主义和平台化环境中，设计经常服务于即时消费、快速更新和私人化体验。事物不断被生产和淘汰，公共讨论被分割为彼此隔离的信息空间，世界的持久性、共同性和可讨论性因此减弱。',
+    desiredPosition:
+      '设计应建造耐久、可维护、可继承、可共同进入并容纳不同观点的事物、空间和制度，使不同的人能够面对共同对象，在其中判断、言说、行动并承担责任。',
+    reflection:
+      '这个设计让不同的人面对同一个可持续的共同对象，还是把他们分割进只供即时消费的私人环境？',
+    caseStudy:
+      '制造一座广场主要属于 Work；人们在广场上讨论、集会和表达意见则属于 Action。只有物质空间而没有人的表达和共同参与，还不能形成完整的公共世界。',
+    visualizationHint:
+      '预留“桌子与不同视角”组件接口：中央公共对象、多个位置与视角，以及“复数视角／唯一视角”两种状态。',
+    sources: [
+      '汉娜·阿伦特：《人的境况》第一章第 1 节。',
+      '《人的境况》第二章“公共领域和私人领域”，尤其是共同世界与桌子比喻相关部分。',
+      '《人的境况》第四章“工作”。',
+      '《人的境况》第五章“行动”。',
+    ],
+    relations: [
+      {
+        targetId: 'action',
+        type: 'enables',
+        description: '相对稳定的共同场域，使不同的人能够相互显现、言说和行动。',
+        tier: 1,
+      },
+      {
+        targetId: 'common-world',
+        type: 'grounds',
+        description: '共同世界建立在可共享、可持续并能容纳不同立场的世界之上。',
+        tier: 1,
+      },
+    ],
+    worldDetail: {
+      natureDistinction: {
+        earthNature: [
+          '人作为生物赖以生存的自然环境。',
+          '对应生命、生理循环与自然条件。',
+          '不等于阿伦特意义上的“世界”。',
+        ],
+        world: [
+          '人通过创造、制作和组织建立起来的共同生活环境。',
+          '由相对持久的人工物、制度、空间、记忆和关系构成。',
+          '能够超越单次生命过程而保留下来。',
+        ],
+        example:
+          '一棵自然生长的树属于自然；由木材制作的桌子则进入了人的世界。桌子具有相对稳定的形式，可以被不同的人使用，也能够承载人与人之间的交往。',
+      },
+      layers: [
+        {
+          title: '人造而相对持久的环境',
+          paragraphs: [
+            '自然给予人生命，但人通过房屋、道路、器物、艺术作品、法律、制度、语言和历史记忆，建造出一个可以共同生活的人类世界。',
+          ],
+        },
+        {
+          title: '存在于“人之间”的事物',
+          paragraphs: [
+            '世界像摆在人们之间的一张桌子：一方面把人聚集起来，另一方面让每个人保持自己的位置。共同世界不要求意见一致，而要求不同的人从不同位置观看、讨论同一个对象。',
+          ],
+          points: [
+            'Commonality｜共同性：人们面对同一个共同对象。',
+            'Plurality｜复数性、多元性：不同位置、观点和差异能够同时出现。',
+            '彼此隔绝或只允许一种被强制规定的视角，都会破坏共同世界。',
+          ],
+        },
+        {
+          title: '连接过去、现在与未来',
+          paragraphs: [
+            '人出生时进入一个已经存在的世界；人离开以后，这个世界仍会留给后来者。建筑、制度、艺术、历史记录和公共记忆因此不仅具有即时用途，也建立代际连续性。',
+            '艺术作品尤其能够较长久地保存人的经验、思想和感受，使其成为共同世界的一部分。',
+          ],
+          points: [
+            '保存人的经验。',
+            '超越个体生命。',
+            '建立代际连续性。',
+            '使后来者进入一个可以理解和继承的世界。',
+          ],
+        },
+      ],
+      activityRelations: [
+        {
+          conceptId: 'labor',
+          purpose: '维持生命，满足循环出现的生理需要。',
+          relation: 'LABOR — TENSIONS WITH → WORLD',
+          description: '生命过程不断消费对象，因此劳动与世界所要求的持久性之间存在张力。',
+        },
+        {
+          conceptId: 'work',
+          purpose: '制造器物、建筑、制度与作品。',
+          relation: 'WORK — BUILDS → WORLD',
+          description: '工作通过制造具有相对稳定形式和耐久性的事物，建造人工世界。',
+        },
+        {
+          conceptId: 'action',
+          purpose: '与他人共同言说、判断、决定并开始新的事物。',
+          relation: 'WORLD — ENABLES → ACTION',
+          description: '相对稳定的共同场域，使不同的人能够相互显现、言说和行动；行动又不断赋予共同世界新的意义。',
+        },
+      ],
+      plazaCase: [
+        'Work 为世界提供物质形式：制造一座广场、铺设道路并建立维护制度。',
+        'World 提供相对稳定的共同场所：不同的人可以进入并面对共同对象。',
+        'Action 使场所获得公共和政治生命：人们在其中讨论、集会、表达意见并开始新的事务。',
+        '只有物质空间而没有人的表达和共同参与，还不能形成完整的公共世界。',
+      ],
+      worldlessness: {
+        definition:
+          '世界的丧失不是地球或物质环境消失，而是人们之间不再存在一个可以共同观看、讨论和承担责任的现实。',
+        manifestations: [
+          '人们只关注私人生活、消费和生存，公共事务逐渐失去吸引力。',
+          '人与人之间的信任遭到破坏，不同观点无法在同一个公共空间中出现。',
+          '权力迫使所有人接受唯一视角，个体失去进入共同世界并使意见产生效力的位置。',
+          '数字平台将人们分割进彼此隔离的信息环境。',
+          '所有事物都被当作立即消费和迅速淘汰的对象。',
+        ],
+        humanRightsNote:
+          'Human Rights 的关键不只是一张权利清单，也在于保障人在世界中拥有一个使意见有意义、使行动有效的位置。',
+      },
+      designLayers: [
+        {
+          title: '设计创造相对持久的人工环境',
+          introduction:
+            '产品、建筑、公共设施、数字平台和制度化服务，共同构成人生活于其中的人工世界。设计不仅决定一个物体是否有用，也决定它能否进入长久的共同生活。',
+          questions: [
+            '它能否长期存在并被维修？',
+            '它能否被不同的人共同使用并进入公共生活？',
+            '它是否会迅速成为被淘汰的消费品？',
+          ],
+        },
+        {
+          title: '设计组织人与人之间的关系',
+          introduction:
+            '空间布局、界面规则、信息可见性和参与机制，组织谁能够进入、发言、被看见或被排除。设计的政治性也存在于它如何安排可见性、参与资格和公共关系。',
+          questions: [
+            '不同观点能否同时存在？',
+            '人们是否仍面对同一个共同对象？',
+            '谁能够进入、发言和被看见，谁被排除在外？',
+          ],
+        },
+        {
+          title: '设计连接不同时间',
+          introduction:
+            '可维修产品、公共档案、纪念设施、文化遗产和长期保存的信息系统，使经验能够超越产品周期和个体生命，进入代际共享的世界。',
+          questions: [
+            '哪些事物值得被保存？',
+            '哪些记忆能够进入公共历史，哪些经验会被遗忘？',
+            '当前设计会给后来者留下怎样的世界？',
+          ],
+        },
+      ],
+      relatedConceptIds: {
+        primary: ['labor', 'work', 'action', 'common-world', 'fabrication'],
+        secondary: [
+          'politics',
+          'history',
+          'human-rights',
+          'evil',
+          'freedom',
+          'humanity',
+        ],
+      },
+      visualizationExtension: {
+        component: 'WorldPerspectivesVisualization',
+        status: 'reserved',
+        data: {
+          object: '共同的桌子／公共对象',
+          perspectives: ['位置 A', '位置 B', '位置 C', '位置 D'],
+          modes: ['plural-perspectives', 'single-perspective'],
+        },
+      },
+    },
+  },
+  {
     id: 'labor',
     labelEn: 'Labor',
     labelZh: '劳动',
@@ -51,7 +239,14 @@ export const concepts: Concept[] = [
       '《人的境况》第一章第 1 节，书内页 1–3，PDF 页 31–33。',
       '《人的境况》第三章“劳动”，书内页 60–104，PDF 页 90–134。',
     ],
-    relations: [],
+    relations: [
+      {
+        targetId: 'world',
+        type: 'in_tension_with',
+        description: '生命过程不断消费对象，因此劳动与世界所要求的持久性之间存在张力。',
+        tier: 1,
+      },
+    ],
   },
   {
     id: 'work',
@@ -71,23 +266,29 @@ export const concepts: Concept[] = [
     arendtView: [
       '工作回应世界性，制造器物、建筑、制度、档案与基础设施。',
       '工作具有相对持久性，并以目的—手段结构把构想对象化。',
-      '工作能够建造共同世界，也可能把人、自然和政治工具化。',
+      '工作能够建造相对持久的人工世界，也可能把人、自然和政治工具化。',
     ],
     designExtension: pending,
     currentPosition: '为政治提供相对持久的舞台，但本身不等于政治。',
     desiredPosition: '建造可共同使用和传递的世界，同时防止“有用”成为唯一尺度。',
     reflection: '它是否制造了一个相对持久的共同世界？',
     caseStudy: '待核对',
-    visualizationHint: '作为承托其他节点的稳定结构，并连接共同世界。',
+    visualizationHint: '作为建造 World 的主要活动，并为公共行动提供稳定条件。',
     sources: [
       '《人的境况》第一章第 1 节，书内页 1–3，PDF 页 31–33。',
       '《人的境况》第四章“工作”，书内页 105–136，PDF 页 135–166。',
     ],
     relations: [
       {
-        targetId: 'common-world',
-        type: 'stabilizes',
-        description: '人造物与制度为共同生活提供稳定性。',
+        targetId: 'world',
+        type: 'builds',
+        description: '工作通过制造具有相对稳定形式和耐久性的事物，建造人工世界。',
+        tier: 1,
+      },
+      {
+        targetId: 'action',
+        type: 'enables',
+        description: '持久的人工世界为公共行动提供物质和制度条件。',
       },
     ],
   },
@@ -127,6 +328,11 @@ export const concepts: Concept[] = [
         targetId: 'freedom',
         type: 'actualizes',
         description: '自由在共同开始中被经验。',
+      },
+      {
+        targetId: 'common-world',
+        type: 'renews',
+        description: '行动不断改变、更新并重新解释共同世界。',
       },
     ],
   },
@@ -231,6 +437,12 @@ export const concepts: Concept[] = [
         type: 'threatens',
         description: '当人被降格为可管理对象，公开关系与共同人性的实现受到威胁。',
       },
+      {
+        targetId: 'world',
+        type: 'destroys',
+        description: '罪恶通过摧毁人的法律人格、复数性、信任和公共位置，使共同世界瓦解。',
+        tier: 2,
+      },
     ],
   },
   {
@@ -274,6 +486,12 @@ export const concepts: Concept[] = [
         targetId: 'work',
         type: 'mode_of',
         description: '制造是工作维度的典型过程。',
+      },
+      {
+        targetId: 'world',
+        type: 'builds',
+        description: '制造为世界提供物质和技术条件，但制造本身不能自动产生公共性。',
+        tier: 1,
       },
       {
         targetId: 'action',
@@ -532,7 +750,8 @@ export const concepts: Concept[] = [
     labelZh: '共同世界',
     index: 12,
     kind: 'structural',
-    definition: '人们共享、从不同位置观看的世界。',
+    definition:
+      '共同世界是世界被不同的人共同看见、讨论和承担时所呈现的公共形态。共同并不意味着意见一致，而是不同的人仍然面对同一个现实。',
     primaryStage: 'work',
     stageWeights: normalizedWeights(0, 3, 2),
     positionShift: {
@@ -542,15 +761,16 @@ export const concepts: Concept[] = [
     },
     visualType: 'structural-node',
     arendtView: [
-      '工作建造相对持久的共同世界，为不同世代提供共同参照。',
-      '行动需要共同世界作为可见、可听、可争论的公共舞台。',
+      '共同世界是 World 被不同的人共同看见、讨论和承担时呈现的公共形态。',
+      '共同不意味着意见一致，而意味着差异者仍面对同一个可共享的现实。',
+      '行动需要共同世界作为可见、可听、可争论的公共舞台，并持续更新它的意义。',
     ],
     designExtension: pending,
     currentPosition: '可能被私人利益、官方套话、意识形态和不可见操控所遮蔽。',
     desiredPosition: '成为差异者能够从不同位置观看、描述、判断并承担共同事务的世界。',
     reflection: '设计正在建造一个怎样的共同世界？',
     caseStudy: '待核对',
-    visualizationHint: '作为 Work 建造、Action 使用的共享背景结构，而不是普通重点概念。',
+    visualizationHint: '作为 World 的公共维度与 Action 的显现空间，而不是另一个总体世界或普通重点概念。',
     sources: [
       '《人的境况》第一章第 1 节，书内页 1–3，PDF 页 31–33。',
       '《人的境况》第四章“工作”，书内页 105–136，PDF 页 135–166。',
@@ -560,7 +780,7 @@ export const concepts: Concept[] = [
       {
         targetId: 'action',
         type: 'enables',
-        description: '共同世界为言说、显现与争论提供可持续的公共舞台。',
+        description: '不同的人在共同世界中相互显现并处理共同事务。',
       },
     ],
   },
@@ -602,6 +822,11 @@ export const concepts: Concept[] = [
         targetId: 'action',
         type: 'emerges_through',
         description: '政治在复数者共同言说、判断和开始的行动中实现。',
+      },
+      {
+        targetId: 'common-world',
+        type: 'supports',
+        description: '政治通过言说、判断和共同处理事务维持共同世界。',
       },
     ],
   },

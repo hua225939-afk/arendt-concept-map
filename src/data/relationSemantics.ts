@@ -40,4 +40,8 @@ export const relationSemanticByType: Record<RelationType, RelationSemantic> = {
   deprives: 'destruction-risk',
   risks_corrupting: 'destruction-risk',
   threatens: 'destruction-risk',
+  builds: 'construction-stability',
+  grounds: 'foundation-condition',
+  renews: 'realization-support',
+  supports: 'realization-support',
 }

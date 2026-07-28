@@ -1,4 +1,5 @@
 import type { Stage } from '../types/concept.ts'
+import type { MapRevealState } from './ConceptNode.tsx'
 import {
   axisY,
   stageAnchorRatios,
@@ -38,43 +39,39 @@ const stages: Array<{
 type TheoryAxisProps = {
   width: number
   anchors?: StageAnchorRatios
+  revealState?: MapRevealState
 }
 
 export function TheoryAxis({
   width,
   anchors = stageAnchorRatios,
+  revealState = 'visible',
 }: TheoryAxisProps) {
-  const thirds = width / 3
-
   return (
-    <g className="theory-axis" aria-hidden="true">
-      {stages.map((stage, index) => (
-        <rect
-          className={`theory-zone theory-zone--${stage.id}`}
-          height="700"
-          key={stage.id}
-          width={thirds}
-          x={thirds * index}
-          y="0"
-        />
-      ))}
-
+    <g
+      className={`theory-axis theory-axis--${revealState}`}
+      aria-hidden="true"
+    >
       <line className="theory-axis__line" x1={width * 0.06} x2={width * 0.94} y1={axisY} y2={axisY} />
 
       {stages.map((stage) => {
         const x = width * anchors[stage.id]
         return (
-          <g className="theory-axis__label" key={stage.id} transform={`translate(${x} 52)`}>
+          <g
+            className={`theory-axis__label theory-axis__label--${stage.id}`}
+            key={stage.id}
+            transform={`translate(${x} 19)`}
+          >
             <text className="theory-axis__condition" textAnchor="middle">
               {stage.condition}
             </text>
-            <text className="theory-axis__stage" textAnchor="middle" y="24">
+            <text className="theory-axis__stage" textAnchor="middle" y="36">
               {stage.label}
             </text>
-            <text className="theory-axis__stage-zh" textAnchor="middle" y="43">
+            <text className="theory-axis__stage-zh" textAnchor="middle" y="60">
               {stage.labelZh}
             </text>
-            <text className="theory-axis__description" textAnchor="middle" y="60">
+            <text className="theory-axis__description" textAnchor="middle" y="80">
               {stage.description}
             </text>
           </g>

@@ -1,7 +1,7 @@
 import type { SimulationNodeDatum } from 'd3'
 import type { RelationType } from './concept.ts'
 
-export type ViewMode = 'map' | 'list'
+export type ViewMode = 'map' | 'guide' | 'list'
 
 export type RelationSemantic =
   | 'foundation-condition'
@@ -15,6 +15,9 @@ export type MapNode = SimulationNodeDatum & {
   targetX: number
   targetY: number
   radius: number
+  halfWidth: number
+  halfHeight: number
+  collisionRadius: number
   x: number
   y: number
 }
@@ -25,6 +28,7 @@ export type MapEdge = {
   targetId: string
   type: RelationType
   description: string
+  tier?: 1 | 2
 }
 
 export const relationTypeLabels: Record<RelationType, string> = {
@@ -50,4 +54,8 @@ export const relationTypeLabels: Record<RelationType, string> = {
   shifts_toward: '转向',
   can_regress_to: '可能退化为',
   threatens: '威胁',
+  builds: '建造',
+  grounds: '奠定场域',
+  renews: '更新',
+  supports: '维持',
 }

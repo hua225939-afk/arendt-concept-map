@@ -4,7 +4,11 @@ import {
   relationSemanticByType,
   relationSemanticLabels,
 } from '../data/relationSemantics.ts'
-import type { Concept, Stage } from '../types/concept.ts'
+import type {
+  Concept,
+  MetaFoundationConcept,
+  Stage,
+} from '../types/concept.ts'
 import { relationTypeLabels, type MapEdge } from '../types/map.ts'
 
 const stageLabels: Record<Stage, string> = {
@@ -38,6 +42,169 @@ type ConceptDetailPanelProps = {
   onBack: () => void
   onClose: () => void
   onSelectRelated: (conceptId: string) => void
+}
+
+function WorldRelatedGroup({
+  ids,
+  label,
+  conceptsById,
+  onSelectRelated,
+}: {
+  ids: string[]
+  label: string
+  conceptsById: ReadonlyMap<string, Concept>
+  onSelectRelated: (conceptId: string) => void
+}) {
+  return (
+    <div className="world-related-group">
+      <p>{label}</p>
+      <div className="related-concepts">
+        {ids.map((id) => {
+          const relatedConcept = conceptsById.get(id)
+          if (!relatedConcept) return null
+          return (
+            <button
+              key={id}
+              onClick={() => onSelectRelated(id)}
+              type="button"
+            >
+              <span>{relatedConcept.labelEn.toUpperCase()}</span>
+              <small>{relatedConcept.labelZh}</small>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function WorldDetailContent({
+  concept,
+  conceptsById,
+  onSelectRelated,
+}: {
+  concept: MetaFoundationConcept
+  conceptsById: ReadonlyMap<string, Concept>
+  onSelectRelated: (conceptId: string) => void
+}) {
+  const detail = concept.worldDetail
+
+  return (
+    <>
+      <section>
+        <SectionTitle en="EARTH / NATURE ≠ WORLD" zh="地球／自然与世界的区别" />
+        <div className="world-distinction">
+          <article>
+            <h4>EARTH / NATURE <small>地球、自然</small></h4>
+            <ul>{detail.natureDistinction.earthNature.map((item) => <li key={item}>{item}</li>)}</ul>
+          </article>
+          <article>
+            <h4>WORLD <small>世界</small></h4>
+            <ul>{detail.natureDistinction.world.map((item) => <li key={item}>{item}</li>)}</ul>
+          </article>
+        </div>
+        <p className="world-example">{detail.natureDistinction.example}</p>
+      </section>
+
+      <section>
+        <SectionTitle en="THREE DIMENSIONS" zh="世界的三个层面" />
+        <div className="world-layer-list">
+          {detail.layers.map((layer, index) => (
+            <article key={layer.title}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h4>{layer.title}</h4>
+                {layer.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {layer.points && <ul>{layer.points.map((point) => <li key={point}>{point}</li>)}</ul>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle en="WORLD & VITA ACTIVA" zh="与 Labor、Work、Action 的关系" />
+        <div className="world-relation-table">
+          {detail.activityRelations.map((item) => {
+            const relatedConcept = conceptsById.get(item.conceptId)!
+            return (
+              <article key={item.conceptId}>
+                <button onClick={() => onSelectRelated(item.conceptId)} type="button">
+                  {relatedConcept.labelEn.toUpperCase()} <small>{relatedConcept.labelZh}</small>
+                </button>
+                <p><strong>主要目的</strong>{item.purpose}</p>
+                <p><strong>{item.relation}</strong>{item.description}</p>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle en="THE PLAZA" zh="广场案例" />
+        <div className="world-plaza-case">
+          {detail.plazaCase.map((item) => <p key={item}>{item}</p>)}
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle en="WORLDLESSNESS" zh="无世界性／世界的丧失" />
+        <p>{detail.worldlessness.definition}</p>
+        <ul>{detail.worldlessness.manifestations.map((item) => <li key={item}>{item}</li>)}</ul>
+        <blockquote>{detail.worldlessness.humanRightsNote}</blockquote>
+      </section>
+
+      <section>
+        <SectionTitle en="DESIGN AS WORLD-BUILDING" zh="设计学引申" />
+        <p>{concept.designExtension[0]}</p>
+        <div className="world-design-layers">
+          {detail.designLayers.map((layer, index) => (
+            <article key={layer.title}>
+              <span>{index + 1}</span>
+              <h4>{layer.title}</h4>
+              <p>{layer.introduction}</p>
+              <ul>{layer.questions.map((question) => <li key={question}>{question}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div className="basic-position-grid">
+        <section>
+          <SectionTitle en="CURRENT CONDITION" zh="现实状态" />
+          <p>{concept.currentPosition}</p>
+        </section>
+        <section>
+          <SectionTitle en="NORMATIVE DIRECTION" zh="应然方向" />
+          <p>{concept.desiredPosition}</p>
+        </section>
+      </div>
+
+      <section>
+        <SectionTitle en="RELATED CONCEPTS" zh="相关概念" />
+        <WorldRelatedGroup
+          conceptsById={conceptsById}
+          ids={detail.relatedConceptIds.primary}
+          label="FIRST ORDER · 一阶重点关系"
+          onSelectRelated={onSelectRelated}
+        />
+        <WorldRelatedGroup
+          conceptsById={conceptsById}
+          ids={detail.relatedConceptIds.secondary}
+          label="SECOND ORDER · 二阶延伸关系"
+          onSelectRelated={onSelectRelated}
+        />
+      </section>
+
+      <section>
+        <SectionTitle en="SOURCES" zh="出处" />
+        <ol className="source-list">
+          {concept.sources.map((source) => <li key={source}>{source}</li>)}
+        </ol>
+      </section>
+
+    </>
+  )
 }
 
 export function ConceptDetailPanel({
@@ -83,7 +250,11 @@ export function ConceptDetailPanel({
             {concept.labelEn.charAt(0)}
           </span>
           <div>
-            <p>{String(concept.index).padStart(2, '0')} · {stageLabels[concept.primaryStage]}</p>
+            <p>
+              {concept.kind === 'meta-foundation'
+                ? '00 · META-FOUNDATION · 总体场域'
+                : `${String(concept.index).padStart(2, '0')} · ${stageLabels[concept.primaryStage]}`}
+            </p>
             <h2 id="concept-detail-title" lang="en" ref={titleRef} tabIndex={-1}>
               {concept.labelEn.toUpperCase()}
             </h2>
@@ -104,6 +275,14 @@ export function ConceptDetailPanel({
         {concept.definition}
       </p>
 
+      {concept.kind === 'meta-foundation' ? (
+        <WorldDetailContent
+          concept={concept}
+          conceptsById={conceptsById}
+          onSelectRelated={onSelectRelated}
+        />
+      ) : (
+      <>
       <section>
         <SectionTitle en="THEORETICAL POSITION" zh="主要理论位置" />
         <p className="primary-position">{stageLabels[concept.primaryStage]}</p>
@@ -195,6 +374,8 @@ export function ConceptDetailPanel({
           {concept.sources.map((source) => <li key={source}>{source}</li>)}
         </ol>
       </section>
+      </>
+      )}
 
       <footer className="concept-detail__footer">
         <button disabled={!canGoBack} onClick={onBack} type="button">

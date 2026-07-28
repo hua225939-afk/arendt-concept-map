@@ -1,6 +1,7 @@
 import type { Concept, ConceptKind, Stage } from '../types/concept.ts'
 
 const kindLabels: Record<ConceptKind, string> = {
+  'meta-foundation': '总体场域',
   foundation: '基础概念',
   concept: '正式概念',
   structural: '结构性节点',
@@ -43,7 +44,11 @@ export function ConceptCard({ concept, onSelect }: ConceptCardProps) {
       <dl className="concept-card__details">
         <div>
           <dt>主要理论区域</dt>
-          <dd>{stageLabels[concept.primaryStage]}</dd>
+          <dd>
+            {concept.kind === 'meta-foundation'
+              ? '元地基场域'
+              : stageLabels[concept.primaryStage]}
+          </dd>
         </div>
         <div>
           <dt>现实位置</dt>
@@ -55,24 +60,30 @@ export function ConceptCard({ concept, onSelect }: ConceptCardProps) {
         </div>
       </dl>
 
-      <div className="concept-card__weights" aria-label="Labor、Work、Action 阶段权重">
-        {Object.entries(stageLabels).map(([stage, label]) => {
-          const stageKey = stage as Stage
-          const weight = concept.stageWeights[stageKey]
+      {concept.kind === 'meta-foundation' ? (
+        <p className="concept-card__field-note">
+          不参加 Labor、Work、Action 权重定位，也不进入普通气泡模拟。
+        </p>
+      ) : (
+        <div className="concept-card__weights" aria-label="Labor、Work、Action 阶段权重">
+          {Object.entries(stageLabels).map(([stage, label]) => {
+            const stageKey = stage as Stage
+            const weight = concept.stageWeights[stageKey]
 
-          return (
-            <div className="weight" key={stage}>
-              <div className="weight__label">
-                <span>{label}</span>
-                <span>{formatWeight(weight)}</span>
+            return (
+              <div className="weight" key={stage}>
+                <div className="weight__label">
+                  <span>{label}</span>
+                  <span>{formatWeight(weight)}</span>
+                </div>
+                <div className="weight__track" aria-hidden="true">
+                  <span style={{ width: `${weight * 100}%` }} />
+                </div>
               </div>
-              <div className="weight__track" aria-hidden="true">
-                <span style={{ width: `${weight * 100}%` }} />
-              </div>
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
 
       <div className="concept-card__sources">
         <h4>出处</h4>
