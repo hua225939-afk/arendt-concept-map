@@ -14,13 +14,14 @@ const stageLabels: Record<Stage, string> = {
 
 type ConceptCardProps = {
   concept: Concept
+  onSelect?: (conceptId: string) => void
 }
 
 function formatWeight(weight: number): string {
   return `${(weight * 100).toFixed(1)}%`
 }
 
-export function ConceptCard({ concept }: ConceptCardProps) {
+export function ConceptCard({ concept, onSelect }: ConceptCardProps) {
   return (
     <article className="concept-card">
       <header className="concept-card__header">
@@ -81,6 +82,15 @@ export function ConceptCard({ concept }: ConceptCardProps) {
           ))}
         </ul>
       </div>
+      {onSelect && (
+        <button
+          className="concept-card__action"
+          onClick={() => onSelect(concept.id)}
+          type="button"
+        >
+          查看完整概念与关系
+        </button>
+      )}
     </article>
   )
 }

@@ -18,3 +18,15 @@ body {
   margin: 0;
   min-width: 20rem;
 }
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  color: #fff;
+  background: #665e51;
+}
