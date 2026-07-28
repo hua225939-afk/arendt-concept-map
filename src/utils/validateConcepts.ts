@@ -1,4 +1,6 @@
 import type { Concept, Stage } from '../types/concept.ts'
+import { relationSemanticByType } from '../data/relationSemantics.ts'
+import type { RelationSemantic } from '../types/map.ts'
 
 const stages: Stage[] = ['labor', 'work', 'action']
 const weightTolerance = 0.000001
@@ -7,6 +9,7 @@ export function validateConcepts(concepts: readonly Concept[]): void {
   const errors: string[] = []
   const ids = new Set<string>()
   const relationKeys = new Set<string>()
+  const usedSemantics = new Set<RelationSemantic>()
 
   for (const concept of concepts) {
     if (ids.has(concept.id)) {
@@ -20,19 +23,31 @@ export function validateConcepts(concepts: readonly Concept[]): void {
       errors.push(`primaryStage 非法：${concept.id} -> ${String(concept.primaryStage)}`)
     }
 
-    for (const stage of stages) {
-      const weight = concept.stageWeights[stage]
-      if (!Number.isFinite(weight) || weight < 0 || weight > 1) {
-        errors.push(`阶段权重非法：${concept.id} -> ${stage}: ${weight}`)
+    const weightGroups = [
+      ['理论', concept.stageWeights],
+      ['现实', concept.positionShift.realityWeights],
+      ['应然', concept.positionShift.normativeWeights],
+    ] as const
+
+    for (const [groupLabel, weights] of weightGroups) {
+      for (const stage of stages) {
+        const weight = weights[stage]
+        if (!Number.isFinite(weight) || weight < 0 || weight > 1) {
+          errors.push(`${groupLabel}阶段权重非法：${concept.id} -> ${stage}: ${weight}`)
+        }
+      }
+
+      const weightSum = stages.reduce(
+        (sum, stage) => sum + weights[stage],
+        0,
+      )
+      if (Math.abs(weightSum - 1) > weightTolerance) {
+        errors.push(`${groupLabel}阶段权重之和不为 1：${concept.id} -> ${weightSum}`)
       }
     }
 
-    const weightSum = stages.reduce(
-      (sum, stage) => sum + concept.stageWeights[stage],
-      0,
-    )
-    if (Math.abs(weightSum - 1) > weightTolerance) {
-      errors.push(`阶段权重之和不为 1：${concept.id} -> ${weightSum}`)
+    if (!concept.positionShift.reason.trim()) {
+      errors.push(`概念缺少现实到应然的转向原因：${concept.id}`)
     }
 
     if (!concept.definition.trim()) {
@@ -70,6 +85,20 @@ export function validateConcepts(concepts: readonly Concept[]): void {
         errors.push(`关系重复：${relationKey}`)
       }
       relationKeys.add(relationKey)
+      usedSemantics.add(relationSemanticByType[relation.type])
+    }
+  }
+
+  const requiredSemantics: RelationSemantic[] = [
+    'foundation-condition',
+    'realization-support',
+    'construction-stability',
+    'tension-transition',
+    'destruction-risk',
+  ]
+  for (const semantic of requiredSemantics) {
+    if (!usedSemantics.has(semantic)) {
+      errors.push(`关系语义未覆盖：${semantic}`)
     }
   }
 

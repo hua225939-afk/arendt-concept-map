@@ -1,5 +1,9 @@
 import type { Stage } from '../types/concept.ts'
-import { axisY, stageAnchorRatios } from '../utils/layoutConcepts.ts'
+import {
+  axisY,
+  stageAnchorRatios,
+  type StageAnchorRatios,
+} from '../utils/layoutConcepts.ts'
 
 const stages: Array<{
   id: Stage
@@ -33,9 +37,13 @@ const stages: Array<{
 
 type TheoryAxisProps = {
   width: number
+  anchors?: StageAnchorRatios
 }
 
-export function TheoryAxis({ width }: TheoryAxisProps) {
+export function TheoryAxis({
+  width,
+  anchors = stageAnchorRatios,
+}: TheoryAxisProps) {
   const thirds = width / 3
 
   return (
@@ -54,7 +62,7 @@ export function TheoryAxis({ width }: TheoryAxisProps) {
       <line className="theory-axis__line" x1={width * 0.06} x2={width * 0.94} y1={axisY} y2={axisY} />
 
       {stages.map((stage) => {
-        const x = width * stageAnchorRatios[stage.id]
+        const x = width * anchors[stage.id]
         return (
           <g className="theory-axis__label" key={stage.id} transform={`translate(${x} 52)`}>
             <text className="theory-axis__condition" textAnchor="middle">

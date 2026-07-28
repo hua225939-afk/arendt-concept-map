@@ -19,13 +19,17 @@ import { useReducedMotion } from 'motion/react'
 import type { Concept } from '../types/concept.ts'
 import type { MapEdge, MapNode } from '../types/map.ts'
 import {
+  createFocusMapNodes,
   createMapNodes,
+  focusGraphHeight,
   getRelatedIds,
   mapHeight,
 } from '../utils/layoutConcepts.ts'
 import { ConceptNode } from './ConceptNode.tsx'
 import { ConceptTooltip } from './ConceptTooltip.tsx'
 import { RelationLayer } from './RelationLayer.tsx'
+import { PositionTrajectoryLayer } from './PositionTrajectoryLayer.tsx'
+import { FocusPositionTrack } from './FocusPositionTrack.tsx'
 import { TheoryAxis } from './TheoryAxis.tsx'
 
 type ConceptMapProps = {
@@ -34,8 +38,13 @@ type ConceptMapProps = {
   edges: readonly MapEdge[]
   selectedConceptId: string | null
   hoveredConceptId: string | null
+  hoveredRelationId: string | null
   onHover: (conceptId: string | null) => void
+  onHoverRelation: (relationId: string | null) => void
   onSelect: (conceptId: string) => void
+  showAllTrajectories: boolean
+  onToggleTrajectories: () => void
+  onExitFocus: () => void
 }
 
 export function ConceptMap({
@@ -44,8 +53,13 @@ export function ConceptMap({
   edges,
   selectedConceptId,
   hoveredConceptId,
+  hoveredRelationId,
   onHover,
+  onHoverRelation,
   onSelect,
+  showAllTrajectories,
+  onToggleTrajectories,
+  onExitFocus,
 }: ConceptMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -55,14 +69,42 @@ export function ConceptMap({
   const [nodes, setNodes] = useState<MapNode[]>(() => createMapNodes(concepts, 1100))
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity)
   const reducedMotion = useReducedMotion()
+  const isFocusMode = selectedConceptId !== null
   const activeId = selectedConceptId ?? hoveredConceptId
   const relatedIds = useMemo(
     () => getRelatedIds(activeId, edges),
     [activeId, edges],
   )
+  const visibleConcepts = useMemo(
+    () => isFocusMode
+      ? concepts.filter(
+          (concept) =>
+            concept.id === selectedConceptId || relatedIds.has(concept.id),
+        )
+      : concepts,
+    [concepts, isFocusMode, relatedIds, selectedConceptId],
+  )
+  const visibleEdges = useMemo(
+    () => isFocusMode
+      ? edges.filter(
+          (edge) =>
+            edge.sourceId === selectedConceptId ||
+            edge.targetId === selectedConceptId,
+        )
+      : edges,
+    [edges, isFocusMode, selectedConceptId],
+  )
+  const visibleConceptIds = useMemo(
+    () => new Set(visibleConcepts.map((concept) => concept.id)),
+    [visibleConcepts],
+  )
   const nodesById = useMemo(
-    () => new Map(nodes.map((node) => [node.conceptId, node])),
-    [nodes],
+    () => new Map(
+      nodes
+        .filter((node) => visibleConceptIds.has(node.conceptId))
+        .map((node) => [node.conceptId, node]),
+    ),
+    [nodes, visibleConceptIds],
   )
 
   useLayoutEffect(() => {
@@ -70,15 +112,26 @@ export function ConceptMap({
     if (!element) return
 
     const observer = new ResizeObserver(([entry]) => {
-      setWidth(Math.max(720, Math.round(entry.contentRect.width)))
+      setWidth(
+        Math.max(isFocusMode ? 560 : 720, Math.round(entry.contentRect.width)),
+      )
     })
     observer.observe(element)
     return () => observer.disconnect()
-  }, [])
+  }, [isFocusMode])
 
   useLayoutEffect(() => {
-    const nextNodes = createMapNodes(concepts, width)
-    const simulationLinks: Array<SimulationLinkDatum<MapNode>> = edges.map(
+    const nextNodes = isFocusMode && selectedConceptId
+      ? createFocusMapNodes(visibleConcepts, width, selectedConceptId)
+      : createMapNodes(visibleConcepts, width)
+    if (isFocusMode) {
+      simulationRef.current?.stop()
+      simulationRef.current = null
+      const frameId = window.requestAnimationFrame(() => setNodes(nextNodes))
+      return () => window.cancelAnimationFrame(frameId)
+    }
+
+    const simulationLinks: Array<SimulationLinkDatum<MapNode>> = visibleEdges.map(
       (edge) => ({
         source: edge.sourceId,
         target: edge.targetId,
@@ -124,7 +177,15 @@ export function ConceptMap({
       if (frameId) window.cancelAnimationFrame(frameId)
       simulation.stop()
     }
-  }, [concepts, conceptsById, edges, reducedMotion, width])
+  }, [
+    conceptsById,
+    isFocusMode,
+    reducedMotion,
+    selectedConceptId,
+    visibleConcepts,
+    visibleEdges,
+    width,
+  ])
 
   useLayoutEffect(() => {
     const svg = svgRef.current
@@ -133,6 +194,7 @@ export function ConceptMap({
     const behavior = zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.72, 2.4])
       .filter((event) => {
+        if (isFocusMode) return false
         if (event.type === 'wheel') return true
         const target = event.target as Element
         return !target.closest('[data-node-id]')
@@ -144,12 +206,13 @@ export function ConceptMap({
     return () => {
       select(svg).on('.zoom', null)
     }
-  }, [])
+  }, [isFocusMode])
 
   useLayoutEffect(() => {
     const svg = svgRef.current
     const simulation = simulationRef.current
     if (!svg || !simulation || nodes.length === 0) return
+    if (isFocusMode) return
     if (window.matchMedia('(pointer: coarse)').matches) return
 
     const nodeMap = new Map(simulation.nodes().map((node) => [node.conceptId, node]))
@@ -191,7 +254,7 @@ export function ConceptMap({
     return () => {
       selection.on('.drag', null)
     }
-  }, [conceptsById, nodes.length, width])
+  }, [conceptsById, isFocusMode, nodes.length, width])
 
   function zoomBy(factor: number) {
     const svg = svgRef.current
@@ -220,6 +283,7 @@ export function ConceptMap({
     if (!current) return
 
     const candidates = nodes.filter((node) => {
+      if (!visibleConceptIds.has(node.conceptId)) return false
       if (node.conceptId === fromId) return false
       if (key === 'ArrowRight') return node.x > current.x + 6
       if (key === 'ArrowLeft') return node.x < current.x - 6
@@ -244,36 +308,78 @@ export function ConceptMap({
   }
 
   return (
-    <div className="concept-map" ref={containerRef}>
-      <div className="map-toolbar" aria-label="地图缩放控制">
-        <button aria-label="放大地图" onClick={() => zoomBy(1.25)} type="button">＋</button>
-        <button aria-label="缩小地图" onClick={() => zoomBy(0.8)} type="button">−</button>
-        <button onClick={resetZoom} type="button">重置</button>
+    <div
+      className={`concept-map ${isFocusMode ? 'concept-map--focus' : ''}`}
+      onPointerCancel={() => {
+        onHoverRelation(null)
+        onHover(null)
+      }}
+      onPointerLeave={() => {
+        onHoverRelation(null)
+        onHover(null)
+      }}
+      ref={containerRef}
+    >
+      <div className="map-toolbar" aria-label={isFocusMode ? '概念聚焦控制' : '地图缩放控制'}>
+        {isFocusMode ? (
+          <button
+            className="map-toolbar__exit-focus"
+            onClick={() => {
+              onHoverRelation(null)
+              onExitFocus()
+            }}
+            type="button"
+          >
+            ← RETURN TO MAP <small>返回全图</small>
+          </button>
+        ) : (
+          <>
+            <button aria-label="放大地图" onClick={() => zoomBy(1.25)} type="button">＋</button>
+            <button aria-label="缩小地图" onClick={() => zoomBy(0.8)} type="button">−</button>
+            <button onClick={resetZoom} type="button">重置</button>
+            <button
+              aria-pressed={showAllTrajectories}
+              className="map-toolbar__trajectory"
+              onClick={onToggleTrajectories}
+              type="button"
+            >
+              显示应然方向
+            </button>
+          </>
+        )}
       </div>
       <p className="map-instruction">
-        拖动空白处平移，滚轮或按钮缩放；方向键在节点间移动。
+        {isFocusMode
+          ? 'FOCUS VIEW · 仅显示选中概念与一阶关联节点；点击相关节点可切换聚焦。'
+          : 'MAP CONTROLS · 拖动空白处平移，滚轮或按钮缩放；方向键在节点间移动。'}
       </p>
       <svg
         aria-label="Labor、Work、Action 理论轴与十三个阿伦特概念构成的交互地图"
         className="concept-map__svg"
+        data-zoom-transform={transform.toString()}
         ref={svgRef}
         role="group"
-        viewBox={`0 0 ${width} ${mapHeight}`}
+        viewBox={`0 0 ${width} ${isFocusMode ? focusGraphHeight : mapHeight}`}
       >
-        <g transform={transform.toString()}>
-          <TheoryAxis width={width} />
+        <g transform={(isFocusMode ? zoomIdentity : transform).toString()}>
+          {!isFocusMode && <TheoryAxis width={width} />}
           <RelationLayer
             activeId={activeId}
             conceptsById={conceptsById}
-            edges={edges}
+            edges={visibleEdges}
+            hoveredRelationId={hoveredRelationId}
+            mapHeight={isFocusMode ? focusGraphHeight : mapHeight}
+            mapWidth={width}
             nodesById={nodesById}
+            onHoverRelation={onHoverRelation}
+            showInlineLabels={!isFocusMode}
           />
           <g className="node-layer">
-            {nodes.map((node) => {
+            {nodes.filter((node) => visibleConceptIds.has(node.conceptId)).map((node) => {
               const concept = conceptsById.get(node.conceptId)
               if (!concept) return null
               const isActive = activeId === concept.id
-              const isDimmed = activeId
+              const isDimmed = !isFocusMode && activeId
                 ? !isActive && !relatedIds.has(concept.id)
                 : false
 
@@ -284,6 +390,7 @@ export function ConceptMap({
                   isHovered={hoveredConceptId === concept.id}
                   isRelated={relatedIds.has(concept.id)}
                   isSelected={selectedConceptId === concept.id}
+                  isFocusMode={isFocusMode}
                   key={concept.id}
                   node={node}
                   onHover={onHover}
@@ -293,6 +400,16 @@ export function ConceptMap({
               )
             })}
           </g>
+          {!isFocusMode && (
+            <PositionTrajectoryLayer
+              concepts={concepts}
+              focusMode={false}
+              nodesById={nodesById}
+              selectedConceptId={selectedConceptId}
+              showAll={showAllTrajectories}
+              width={width}
+            />
+          )}
           {hoveredConceptId && nodesById.has(hoveredConceptId) && (
             <ConceptTooltip
               concept={conceptsById.get(hoveredConceptId)!}
@@ -302,12 +419,20 @@ export function ConceptMap({
           )}
         </g>
       </svg>
-      <div className="map-legend" aria-label="节点类型与权重颜色图例">
+      {isFocusMode && selectedConceptId && (
+        <FocusPositionTrack
+          concept={conceptsById.get(selectedConceptId)!}
+          key={selectedConceptId}
+        />
+      )}
+      {!isFocusMode && <div className="map-legend" aria-label="节点、位置与权重颜色图例">
         <span><i className="legend-dot legend-dot--foundation" />理论地基</span>
         <span><i className="legend-dot legend-dot--concept" />重点概念</span>
         <span><i className="legend-dot legend-dot--structural" />结构节点</span>
+        <span><i className="legend-dot legend-dot--reality" />现实常见位置</span>
+        <span><i className="legend-dot legend-dot--normative" />应然方向</span>
         <span className="map-legend__weights">外环：<b>Labor</b><b>Work</b><b>Action</b></span>
-      </div>
+      </div>}
     </div>
   )
 }

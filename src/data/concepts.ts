@@ -30,6 +30,11 @@ export const concepts: Concept[] = [
       '劳动对应人的生物生命过程，处理无法永久解决的需要，并呈现为“生产—消费—再生产”的循环。',
     primaryStage: 'labor',
     stageWeights: normalizedWeights(3, 0, 0),
+    positionShift: {
+      realityWeights: normalizedWeights(3, 0, 0),
+      normativeWeights: normalizedWeights(3, 1, 1),
+      reason: '现实：前政治；受必然性支配，维持生命循环。应然：承认劳动的必要性，同时避免把产能、效率和消费能力变成人的唯一尺度。',
+    },
     visualType: 'foundation-node',
     arendtView: [
       '劳动受生命必然性支配，没有一次性完成的终点。',
@@ -57,6 +62,11 @@ export const concepts: Concept[] = [
     definition: '工作制造一个区别于自然环境、相对持久的人工世界，为不同世代提供共同参照。',
     primaryStage: 'work',
     stageWeights: normalizedWeights(0, 3, 0),
+    positionShift: {
+      realityWeights: normalizedWeights(0, 3, 0),
+      normativeWeights: normalizedWeights(0, 3, 2),
+      reason: '现实：为政治提供相对持久的舞台，但本身不等于政治。应然：建造可共同使用和传递的世界，同时防止“有用”成为唯一尺度。',
+    },
     visualType: 'foundation-node',
     arendtView: [
       '工作回应世界性，制造器物、建筑、制度、档案与基础设施。',
@@ -91,6 +101,11 @@ export const concepts: Concept[] = [
       '行动是在复数者之间通过言说彼此显现，并在共同世界中开启此前不存在的关系和可能。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(0, 0, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(1, 2, 3),
+      normativeWeights: normalizedWeights(0, 1, 3),
+      reason: '现实：政治的核心活动，需要可见、可听、可争论的公共空间。应然：使不同的人以平等者身份言说、彼此显现并共同开始新事物。',
+    },
     visualType: 'foundation-node',
     arendtView: [
       '行动以复数性为条件，通过言说揭示行动者是“谁”。',
@@ -125,6 +140,11 @@ export const concepts: Concept[] = [
       '平等不是抹平差异的自然同一性，而是让不同的人能够作为彼此的平等者进入共同世界的一种政治关系与持续实践。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(1, 2, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(2, 2, 1),
+      normativeWeights: normalizedWeights(1, 2, 3),
+      reason: '现实：制度与平台能够支持平等，但劳动尺度也可能把人变成可替换单位。应然：让差异者获得共同参与、相互显现和质疑规则的位置。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '政治共同体通过承认与制度安排，使差异者能够平等出现。',
@@ -152,6 +172,11 @@ export const concepts: Concept[] = [
         type: 'enables',
         description: '平等让差异者能够共同参与。',
       },
+      {
+        targetId: 'humanity',
+        type: 'cultivates',
+        description: '承认差异者的平等位置，为共同人性的实现创造关系条件。',
+      },
     ],
   },
   {
@@ -164,6 +189,11 @@ export const concepts: Concept[] = [
       '罪恶不仅表现为恶意者的残暴行为，也可能通过让人变得“多余”的制度和拒绝思考的日常程序扩散。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(1, 1, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(2, 3, 1),
+      normativeWeights: normalizedWeights(1, 1, 3),
+      reason: '现实：生存压力与工具理性可能压缩判断空间，使严重伤害成为例行程序。应然：通过公开讨论、判断和共同责任打断不思考的程序。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '根本恶摧毁法律人格、道德人格与自发性，使人成为可被任意处置的“多余者”。',
@@ -191,6 +221,16 @@ export const concepts: Concept[] = [
         type: 'deprives',
         description: '将人变为多余者并剥夺共同体位置。',
       },
+      {
+        targetId: 'action',
+        type: 'destroys',
+        description: '去人格化与不思考会摧毁判断、自发性和开始新事物的能力。',
+      },
+      {
+        targetId: 'humanity',
+        type: 'threatens',
+        description: '当人被降格为可管理对象，公开关系与共同人性的实现受到威胁。',
+      },
     ],
   },
   {
@@ -203,6 +243,11 @@ export const concepts: Concept[] = [
       '制造是把预先构想的目的转化为相对持久之物的过程；它属于 Work，但在共同参与和开放结局的条件下可能成为 Action 的支点。',
     primaryStage: 'work',
     stageWeights: normalizedWeights(1, 3, 2),
+    positionShift: {
+      realityWeights: normalizedWeights(2, 3, 0),
+      normativeWeights: normalizedWeights(1, 3, 2),
+      reason: '现实：主要属于 Work，也可能退化为重复劳动或成为压迫设施的高效制造过程。应然：让参与者能够改变问题与目的，使共同制造成为公共讨论和行动的支点。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '制造有可辨认的开端与终点，并以目的—手段结构组织材料、工具和技能。',
@@ -235,6 +280,16 @@ export const concepts: Concept[] = [
         type: 'can_support',
         description: '开放、共同的制造可为公共行动搭台。',
       },
+      {
+        targetId: 'labor',
+        type: 'can_regress_to',
+        description: '工业化可能把完整制造拆解为受流程支配的重复劳动。',
+      },
+      {
+        targetId: 'freedom',
+        type: 'can_support',
+        description: '允许参与者重议目标的共同制造，可以支持共同开始的能力。',
+      },
     ],
   },
   {
@@ -247,6 +302,11 @@ export const concepts: Concept[] = [
       '自由不是脱离世界、随心所欲或私人选择的无限扩张，而是与他人一起进入公共世界并开始新事物的能力。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(2, 2, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(2, 2, 1),
+      normativeWeights: normalizedWeights(1, 2, 3),
+      reason: '现实：脱离必然性和拥有行动舞台只是前提，自由本身在共同参与中出现。应然：增加共同开始和改变规则的真实能力，而不只是增加私人选项。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '自由在政治行动中显现，而不只是内心意志或不受干涉的状态。',
@@ -280,6 +340,11 @@ export const concepts: Concept[] = [
       '历史不是所有过去事实的堆积，而是通过故事、见证和公共判断，使某些行动与事件的意义得以显现。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(0, 2, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(0, 3, 1),
+      normativeWeights: normalizedWeights(0, 2, 3),
+      reason: '现实：Action 产生事件与故事，Work 提供载体；意义仍来自公共叙述与判断。应然：保存证据、责任和具体生命，使新开端不以遗忘为代价。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '一个时代的意义会在照亮它的少数事件中显露。',
@@ -307,6 +372,11 @@ export const concepts: Concept[] = [
         type: 'preserves_meaning_of',
         description: '历史叙事保存事件的公共意义。',
       },
+      {
+        targetId: 'freedom',
+        type: 'in_tension_with',
+        description: '新开端需要回应记忆与责任，而不是以删除过去来冒充创新。',
+      },
     ],
   },
   {
@@ -319,6 +389,11 @@ export const concepts: Concept[] = [
       'Homo Faber 是以制作和建造世界为特征的人；其力量在于把构想物质化，其危险在于把一切存在者都变成材料、工具或可提取价值。',
     primaryStage: 'work',
     stageWeights: normalizedWeights(1, 3, 2),
+    positionShift: {
+      realityWeights: normalizedWeights(2, 3, 0),
+      normativeWeights: normalizedWeights(1, 3, 2),
+      reason: '现实：主要属于 Work，也可能被流程拆解为可替换劳动力并放大系统性风险。应然：打开技术黑箱，以公民身份讨论制造目的、责任、公共资源和自动化方向。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '技艺人是 Work 维度的主体形象，与 Animal Laborans 相区分。',
@@ -346,6 +421,16 @@ export const concepts: Concept[] = [
         type: 'agent_of',
         description: '技艺人以目的—手段方式制造。',
       },
+      {
+        targetId: 'action',
+        type: 'shifts_toward',
+        description: '制造者公开讨论目的与责任时，可能由技术角色转向公民行动。',
+      },
+      {
+        targetId: 'evil',
+        type: 'risks_corrupting',
+        description: '只问能否实现而不判断应否实现，会放大技术与制度伤害。',
+      },
     ],
   },
   {
@@ -358,6 +443,11 @@ export const concepts: Concept[] = [
       '最根本的人权不是一张脱离共同体即可自动生效的权利清单，而是在世界中拥有一个使意见有意义、使行动有效的位置。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(2, 2, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(3, 2, 1),
+      normativeWeights: normalizedWeights(2, 2, 3),
+      reason: '现实：生存与制度保障重要，但只让人活下来而不让其成为行动者仍不充分。应然：使被排除者作为平等成员形成意见、参与判断并采取有效行动。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '无国籍者和难民的经验表明，只被称为“人”并不足以保证具体权利。',
@@ -385,6 +475,11 @@ export const concepts: Concept[] = [
         type: 'secures_position_for',
         description: '权利保障意见有意义、行动有效。',
       },
+      {
+        targetId: 'equality',
+        type: 'enables',
+        description: '拥有权利的资格使被排除者能够作为平等成员出现。',
+      },
     ],
   },
   {
@@ -397,6 +492,11 @@ export const concepts: Concept[] = [
       '人性不是孤独个体已经拥有的固定本质，而是在对他者开放、共同言说、友谊和公共冒险中不断实现的关系性成就。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(2, 1, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(2, 2, 1),
+      normativeWeights: normalizedWeights(2, 1, 3),
+      reason: '现实：共同脆弱性是背景，作品公开仍不足以建立真实关系与共同世界。应然：在差异者的相遇、言说、友谊和共同冒险中持续实现人性。',
+    },
     visualType: 'concept-node',
     arendtView: [
       '人性不能在孤立中获得，也不能仅靠把作品交给公众获得。',
@@ -435,6 +535,11 @@ export const concepts: Concept[] = [
     definition: '人们共享、从不同位置观看的世界。',
     primaryStage: 'work',
     stageWeights: normalizedWeights(0, 3, 2),
+    positionShift: {
+      realityWeights: normalizedWeights(0, 3, 1),
+      normativeWeights: normalizedWeights(0, 2, 3),
+      reason: '现实：可能被私人利益、官方套话、意识形态和不可见操控所遮蔽。应然：成为差异者能够从不同位置观看、描述、判断并承担共同事务的世界。',
+    },
     visualType: 'structural-node',
     arendtView: [
       '工作建造相对持久的共同世界，为不同世代提供共同参照。',
@@ -451,7 +556,13 @@ export const concepts: Concept[] = [
       '《人的境况》第四章“工作”，书内页 105–136，PDF 页 135–166。',
       '《黑暗时代的人们》“作者序”，PDF 页 5–7。',
     ],
-    relations: [],
+    relations: [
+      {
+        targetId: 'action',
+        type: 'enables',
+        description: '共同世界为言说、显现与争论提供可持续的公共舞台。',
+      },
+    ],
   },
   {
     id: 'politics',
@@ -462,6 +573,11 @@ export const concepts: Concept[] = [
     definition: '复数的人以平等者身份进入公共领域，通过言说和行动彼此显现并共同开启新事物。',
     primaryStage: 'action',
     stageWeights: normalizedWeights(0, 1, 3),
+    positionShift: {
+      realityWeights: normalizedWeights(1, 2, 1),
+      normativeWeights: normalizedWeights(0, 1, 3),
+      reason: '现实：共同世界被遮蔽时，人们彼此不可见，行动会失去共同参照。应然：让不同的人被看见、被听见，并与他人一起开始。',
+    },
     visualType: 'structural-node',
     arendtView: [
       'Labor 前政治并受必然性支配。',
@@ -481,7 +597,13 @@ export const concepts: Concept[] = [
       '《人的境况》第五章“行动”，书内页 137 起，PDF 页 167 起。',
       '《黑暗时代的人们》“作者序”，PDF 页 5–7。',
     ],
-    relations: [],
+    relations: [
+      {
+        targetId: 'action',
+        type: 'emerges_through',
+        description: '政治在复数者共同言说、判断和开始的行动中实现。',
+      },
+    ],
   },
 ]
 

@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { conceptIconMap } from '../data/conceptIcons.ts'
 import type { Concept } from '../types/concept.ts'
 import type { MapNode } from '../types/map.ts'
 
@@ -12,6 +13,7 @@ type ConceptNodeProps = {
   onHover: (conceptId: string | null) => void
   onSelect: (conceptId: string) => void
   onNavigate: (conceptId: string, key: string) => void
+  isFocusMode: boolean
 }
 
 const stageColors = {
@@ -30,6 +32,7 @@ export function ConceptNode({
   onHover,
   onSelect,
   onNavigate,
+  isFocusMode,
 }: ConceptNodeProps) {
   const circumference = 2 * Math.PI * (node.radius + 5)
   const weights = [
@@ -38,6 +41,9 @@ export function ConceptNode({
     ['action', concept.stageWeights.action],
   ] as const
   let offset = 0
+  const ConceptIcon = conceptIconMap[concept.id]
+  const iconSize = isFocusMode && !isSelected ? 12 : isSelected ? 19 : 15
+  const glassGradientId = `concept-glass-${concept.id}`
 
   function handleKeyDown(event: KeyboardEvent<SVGGElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -77,8 +83,23 @@ export function ConceptNode({
       tabIndex={0}
       transform={`translate(${node.x} ${node.y})`}
     >
+      {isFocusMode && isRelated && (
+        <defs>
+          <linearGradient id={glassGradientId} x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82" />
+            <stop offset="48%" stopColor="#eef3ef" stopOpacity="0.56" />
+            <stop offset="100%" stopColor="#dce5e1" stopOpacity="0.72" />
+          </linearGradient>
+        </defs>
+      )}
       <circle className="concept-node__halo" r={node.radius + 10} />
-      <circle className="concept-node__body" r={node.radius} />
+      <circle
+        className="concept-node__body"
+        r={node.radius}
+        style={isFocusMode && isRelated
+          ? { fill: `url(#${glassGradientId})` }
+          : undefined}
+      />
 
       {weights.map(([stage, weight]) => {
         const dashLength = circumference * weight
@@ -101,13 +122,33 @@ export function ConceptNode({
         )
       })}
 
-      <text className="concept-node__zh" textAnchor="middle" y="-2">
+      {ConceptIcon && (
+        <ConceptIcon
+          aria-hidden="true"
+          className="concept-node__icon"
+          focusable="false"
+          height={iconSize}
+          strokeWidth={1.6}
+          width={iconSize}
+          x={-iconSize / 2}
+          y={isFocusMode && isRelated ? -22 : isFocusMode ? -30 : -25}
+        />
+      )}
+      <text className="concept-node__en" textAnchor="middle" y={isFocusMode ? 2 : 1}>
+        {concept.labelEn.toUpperCase()}
+      </text>
+      <text className="concept-node__zh" textAnchor="middle" y={isFocusMode ? 19 : 17}>
         {concept.labelZh}
       </text>
-      <text className="concept-node__en" textAnchor="middle" y="17">
-        {concept.labelEn}
-      </text>
+      {isFocusMode && isRelated && (
+        <text
+          className={`concept-node__stage concept-node__stage--${concept.primaryStage}`}
+          textAnchor="middle"
+          y={node.radius + 15}
+        >
+          {concept.primaryStage.toUpperCase()}
+        </text>
+      )}
     </g>
   )
 }
-

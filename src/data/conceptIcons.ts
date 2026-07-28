@@ -1,0 +1,32 @@
+import {
+  Bird,
+  Blocks,
+  Globe2,
+  Hammer,
+  Landmark,
+  RefreshCw,
+  Scale,
+  ScrollText,
+  ShieldCheck,
+  Sparkles,
+  TriangleAlert,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react'
+
+export const conceptIconMap: Record<string, LucideIcon> = {
+  labor: RefreshCw,
+  work: Hammer,
+  action: Sparkles,
+  equality: Scale,
+  evil: TriangleAlert,
+  fabrication: Blocks,
+  freedom: Bird,
+  history: ScrollText,
+  'homo-faber': Wrench,
+  'human-rights': ShieldCheck,
+  humanity: Users,
+  'common-world': Globe2,
+  politics: Landmark,
+}

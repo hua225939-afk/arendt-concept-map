@@ -21,10 +21,20 @@ export type RelationType =
   | 'deprives'
   | 'risks_corrupting'
   | 'can_support'
+  | 'in_tension_with'
+  | 'shifts_toward'
+  | 'can_regress_to'
+  | 'threatens'
 
 export type StageWeights = Record<Stage, number>
 
 export type VisualType = 'foundation-node' | 'concept-node' | 'structural-node'
+
+export type PositionShift = {
+  realityWeights: StageWeights
+  normativeWeights: StageWeights
+  reason: string
+}
 
 export type Relation = {
   targetId: string
@@ -41,6 +51,7 @@ export type Concept = {
   definition: string
   primaryStage: Stage
   stageWeights: StageWeights
+  positionShift: PositionShift
   visualType: VisualType
   arendtView: string[]
   designExtension: string[]

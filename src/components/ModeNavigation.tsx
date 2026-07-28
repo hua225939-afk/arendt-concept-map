@@ -1,8 +1,23 @@
 import type { ViewMode } from '../types/map.ts'
 
-const modes: Array<{ id: ViewMode; label: string; description: string }> = [
-  { id: 'map', label: '地图模式', description: '缩放、拖拽并查看概念关系' },
-  { id: 'list', label: '概念列表', description: '按类型核对全部概念' },
+const modes: Array<{
+  id: ViewMode
+  labelEn: string
+  labelZh: string
+  description: string
+}> = [
+  {
+    id: 'map',
+    labelEn: 'CONCEPT MAP',
+    labelZh: '概念地图',
+    description: '缩放、拖拽并查看概念关系',
+  },
+  {
+    id: 'list',
+    labelEn: 'CONCEPT INDEX',
+    labelZh: '概念列表',
+    description: '按类型核对全部概念',
+  },
 ]
 
 type ModeNavigationProps = {
@@ -22,7 +37,8 @@ export function ModeNavigation({ mode, onChange }: ModeNavigationProps) {
           title={item.description}
           type="button"
         >
-          {item.label}
+          <span>{item.labelEn}</span>
+          <small>{item.labelZh}</small>
         </button>
       ))}
     </nav>

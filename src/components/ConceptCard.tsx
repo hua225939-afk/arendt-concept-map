@@ -85,6 +85,7 @@ export function ConceptCard({ concept, onSelect }: ConceptCardProps) {
       {onSelect && (
         <button
           className="concept-card__action"
+          data-concept-trigger={concept.id}
           onClick={() => onSelect(concept.id)}
           type="button"
         >

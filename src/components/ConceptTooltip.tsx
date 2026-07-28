@@ -30,7 +30,10 @@ export function ConceptTooltip({ concept, node, mapWidth }: ConceptTooltipProps)
     >
       <div>
         <p>{stageLabels[concept.primaryStage]}</p>
-        <h3>{concept.labelZh} <span lang="en">{concept.labelEn}</span></h3>
+        <h3 lang="en">
+          {concept.labelEn.toUpperCase()}{' '}
+          <span lang="zh-CN">{concept.labelZh}</span>
+        </h3>
         <div>{concept.definition}</div>
       </div>
     </foreignObject>

@@ -3,6 +3,13 @@ import type { RelationType } from './concept.ts'
 
 export type ViewMode = 'map' | 'list'
 
+export type RelationSemantic =
+  | 'foundation-condition'
+  | 'realization-support'
+  | 'construction-stability'
+  | 'tension-transition'
+  | 'destruction-risk'
+
 export type MapNode = SimulationNodeDatum & {
   conceptId: string
   targetX: number
@@ -39,4 +46,8 @@ export const relationTypeLabels: Record<RelationType, string> = {
   deprives: '剥夺',
   risks_corrupting: '可能使其退化',
   can_support: '可以支持',
+  in_tension_with: '形成张力',
+  shifts_toward: '转向',
+  can_regress_to: '可能退化为',
+  threatens: '威胁',
 }
