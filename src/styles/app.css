@@ -1,0 +1,47 @@
+.hero {
+  width: min(100% - 3rem, 72rem);
+  min-height: 100svh;
+  margin: 0 auto;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.hero__mark {
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 2.5rem;
+  display: grid;
+  place-items: center;
+  color: #7d6f57;
+  border: 1px solid #cfc5b3;
+  border-radius: 50%;
+}
+
+.hero__eyebrow {
+  margin: 0 0 1.25rem;
+  color: #736b5e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #211e19;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+.hero__concepts {
+  margin: 2rem 0 0;
+  color: #7d6f57;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  letter-spacing: 0.12em;
+}
