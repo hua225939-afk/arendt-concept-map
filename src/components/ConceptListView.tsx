@@ -1,15 +1,15 @@
+import { useState } from 'react'
 import type { Concept, ConceptKind } from '../types/concept.ts'
 import { ConceptCard } from './ConceptCard.tsx'
 
 const groups: Array<{
   kind: ConceptKind
   title: string
-  description: string
+  description?: string
 }> = [
   {
     kind: 'meta-foundation',
     title: '元地基场域',
-    description: 'World 横跨三种活动维度，是共同生活展开的总体场域，而非第四个阶段。',
   },
   {
     kind: 'foundation',
@@ -34,14 +34,33 @@ type ConceptListViewProps = {
 }
 
 export function ConceptListView({ concepts, onSelect }: ConceptListViewProps) {
+  const [query, setQuery] = useState('')
+  const world = concepts.find((concept) => concept.id === 'world')
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+  const filteredConcepts = normalizedQuery
+    ? concepts.filter((concept) => {
+        const detailText = concept.detailV2
+          ? [JSON.stringify(concept.detailV2)]
+          : []
+        return [
+          concept.labelEn,
+          concept.labelZh,
+          concept.definition,
+          ...detailText,
+        ]
+          .join(' ')
+          .toLocaleLowerCase()
+          .includes(normalizedQuery)
+      })
+    : concepts
+
   return (
     <main className="concept-index">
       <header className="page-header page-header--list">
         <p className="page-header__eyebrow">Concept Data · List View</p>
         <h1>阿伦特概念索引</h1>
         <p className="page-header__summary">
-          完整索引可用于核对十四个概念的内容、理论位置与出处；World
-          作为总体场域置于三种地基活动之前。
+          {world?.definition}
         </p>
         <dl className="page-header__stats">
           <div><dt>节点</dt><dd>{concepts.length}</dd></div>
@@ -52,13 +71,51 @@ export function ConceptListView({ concepts, onSelect }: ConceptListViewProps) {
         </dl>
       </header>
 
+      <div className="concept-search">
+        <label htmlFor="concept-search">
+          <span>SEARCH CONCEPTS</span>
+          <small>搜索中英文概念、定义与关键词</small>
+        </label>
+        <div>
+          <input
+            autoComplete="off"
+            id="concept-search"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="例如：世界、平等、Action…"
+            type="search"
+            value={query}
+          />
+          {query && (
+            <button
+              aria-label="清除概念搜索"
+              onClick={() => setQuery('')}
+              type="button"
+            >
+              ×
+            </button>
+          )}
+        </div>
+        <p aria-live="polite">
+          {normalizedQuery
+            ? `找到 ${filteredConcepts.length} 个概念`
+            : `共 ${concepts.length} 个概念`}
+        </p>
+      </div>
+
       {groups.map((group) => {
-        const groupConcepts = concepts.filter((concept) => concept.kind === group.kind)
+        const groupConcepts = filteredConcepts.filter(
+          (concept) => concept.kind === group.kind,
+        )
+        if (normalizedQuery && groupConcepts.length === 0) return null
+        const description =
+          group.kind === 'meta-foundation'
+            ? groupConcepts[0]?.definition
+            : group.description
         return (
           <section className="concept-group" key={group.kind}>
             <div className="concept-group__heading">
               <div><p>{group.kind}</p><h2>{group.title}</h2></div>
-              <p>{group.description}</p>
+              <p>{description}</p>
             </div>
             <div className="concept-grid">
               {groupConcepts.map((concept) => (

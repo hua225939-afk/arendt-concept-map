@@ -10,6 +10,7 @@ import type {
   Stage,
 } from '../types/concept.ts'
 import { relationTypeLabels, type MapEdge } from '../types/map.ts'
+import { UnifiedConceptDetail } from './ConceptDetailSections.tsx'
 
 const stageLabels: Record<Stage, string> = {
   labor: 'Labor · 生命必然性',
@@ -121,6 +122,13 @@ function WorldDetailContent({
           ))}
         </div>
       </section>
+
+      <div
+        aria-hidden="true"
+        className="world-visualization-slot"
+        data-component={detail.visualizationExtension.component}
+        data-status={detail.visualizationExtension.status}
+      />
 
       <section>
         <SectionTitle en="WORLD & VITA ACTIVA" zh="与 Labor、Work、Action 的关系" />
@@ -236,7 +244,7 @@ export function ConceptDetailPanel({
   return (
     <motion.aside
       animate={{ opacity: 1, x: 0 }}
-      aria-describedby="concept-detail-definition"
+      aria-describedby={concept.detailV2 ? undefined : 'concept-detail-definition'}
       aria-labelledby="concept-detail-title"
       className="concept-detail"
       exit={{ opacity: 0, x: reducedMotion ? 0 : 28 }}
@@ -271,11 +279,15 @@ export function ConceptDetailPanel({
         </button>
       </header>
 
-      <p className="concept-detail__definition" id="concept-detail-definition">
-        {concept.definition}
-      </p>
+      {!concept.detailV2 && (
+        <p className="concept-detail__definition" id="concept-detail-definition">
+          {concept.definition}
+        </p>
+      )}
 
-      {concept.kind === 'meta-foundation' ? (
+      {concept.detailV2 ? (
+        <UnifiedConceptDetail detail={concept.detailV2} />
+      ) : concept.kind === 'meta-foundation' ? (
         <WorldDetailContent
           concept={concept}
           conceptsById={conceptsById}

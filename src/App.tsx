@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ConceptDetailPanel } from './components/ConceptDetailPanel.tsx'
+import { FocusSplitLayout } from './components/FocusSplitLayout.tsx'
 import { ConceptListView } from './components/ConceptListView.tsx'
 import { ConceptMap } from './components/ConceptMap.tsx'
 import { GuidedReadingView } from './components/GuidedReadingView.tsx'
@@ -106,6 +107,7 @@ function App() {
     if (!selectedConcept) return
 
     function handleEscape(event: KeyboardEvent) {
+      if (document.querySelector('.argument-map.is-expanded')) return
       if (event.key === 'Escape') closeDetail()
     }
 
@@ -350,8 +352,9 @@ function App() {
                         </motion.p>
                       </motion.header>
 
-                      <div className="map-focus-layout">
-                        <div className="map-focus-layout__map">
+                      <FocusSplitLayout
+                        isActive={Boolean(selectedConcept)}
+                        map={
                           <ConceptMap
                             concepts={concepts}
                             conceptsById={conceptsById}
@@ -368,8 +371,9 @@ function App() {
                             showAllTrajectories={showAllTrajectories}
                             transitionAnchorRefs={pageTransition.targetAnchorCallbacks}
                           />
-                        </div>
-                        <AnimatePresence mode="wait">
+                        }
+                        detail={
+                          <AnimatePresence mode="wait">
                           {selectedConcept && (
                             <ConceptDetailPanel
                               canGoBack={conceptHistory.length > 0}
@@ -382,8 +386,9 @@ function App() {
                               onSelectRelated={selectConcept}
                             />
                           )}
-                        </AnimatePresence>
-                      </div>
+                          </AnimatePresence>
+                        }
+                      />
                     </motion.main>
                   )}
                 </AnimatePresence>

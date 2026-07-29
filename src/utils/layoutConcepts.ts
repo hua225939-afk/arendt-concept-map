@@ -9,6 +9,8 @@ import type { MapEdge, MapNode } from '../types/map.ts'
 
 export const mapHeight = 790
 export const focusGraphHeight = 560
+export const worldFocusGraphHeight = 620
+export type FocusLayoutDensity = 'normal' | 'compact' | 'minimal'
 export const axisY = 185
 export type StageAnchorRatios = Record<Stage, number>
 
@@ -213,10 +215,49 @@ export function createMapNodes(
   })
 }
 
+export function createWorldFocusMapNodes(
+  concepts: readonly Concept[],
+  width: number,
+  height = worldFocusGraphHeight,
+  density: FocusLayoutDensity = 'normal',
+): MapNode[] {
+  if (density === 'minimal') return []
+
+  const positions: Record<
+    'labor' | 'work' | 'action' | 'fabrication' | 'common-world',
+    { x: number; y: number }
+  > = {
+    labor: { x: width * (density === 'compact' ? 0.2 : 0.16), y: height * 0.76 },
+    work: { x: width * 0.5, y: height * 0.82 },
+    action: { x: width * (density === 'compact' ? 0.8 : 0.84), y: height * 0.76 },
+    fabrication: { x: width * 0.34, y: height * 0.22 },
+    'common-world': { x: width * 0.7, y: height * 0.25 },
+  }
+
+  return concepts.filter(isNodeConcept).flatMap((concept) => {
+    const position = positions[concept.id as keyof typeof positions]
+    if (!position) return []
+    const radius = concept.kind === 'foundation'
+      ? clamp(56, width * 0.085, 64)
+      : clamp(48, width * 0.075, 56)
+    const geometry = geometryFromRadius(radius)
+
+    return [{
+      conceptId: concept.id,
+      targetX: position.x,
+      targetY: position.y,
+      ...geometry,
+      x: position.x,
+      y: position.y,
+    }]
+  })
+}
+
 export function createFocusMapNodes(
   concepts: readonly Concept[],
   width: number,
   selectedConceptId: string,
+  density: FocusLayoutDensity = 'normal',
 ): MapNode[] {
   const selectedConcept = concepts.find(
     (concept) =>
@@ -227,7 +268,7 @@ export function createFocusMapNodes(
   const centerX = width / 2
   const centerY = focusGraphHeight * 0.53
   const selectedGeometry = geometryFromRadius(
-    clamp(78, width * 0.078, 98),
+    density === 'minimal' ? 78 : clamp(78, width * 0.078, 98),
   )
   const kindPriority: Record<NodeConcept['kind'], number> = {
     foundation: 0,
@@ -242,6 +283,51 @@ export function createFocusMapNodes(
       kindPriority[first.kind] - kindPriority[second.kind] ||
       first.index - second.index,
   )
+  if (density === 'minimal') {
+    return [{
+      conceptId: selectedConcept.id,
+      targetX: centerX,
+      targetY: centerY,
+      ...selectedGeometry,
+      x: centerX,
+      y: centerY,
+      fx: centerX,
+      fy: centerY,
+    }]
+  }
+
+  if (density === 'compact') {
+    const compactAngles = [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]
+    const ringX = Math.min(150, width * 0.31)
+    const ringY = 172
+    const relatedNodes = relatedConcepts.slice(0, 3).map((concept, index) => {
+      const angle = compactAngles[index]
+      const targetX = centerX + Math.cos(angle) * ringX
+      const targetY = centerY + Math.sin(angle) * ringY
+      const geometry = geometryFromRadius(
+        Math.min(50, getFocusRelatedRadius(concept, width)),
+      )
+      return {
+        conceptId: concept.id,
+        targetX,
+        targetY,
+        ...geometry,
+        x: targetX,
+        y: targetY,
+      }
+    })
+
+    return resolveFocusOverlaps([{
+      conceptId: selectedConcept.id,
+      targetX: centerX,
+      targetY: centerY,
+      ...selectedGeometry,
+      x: centerX,
+      y: centerY,
+      fx: centerX,
+      fy: centerY,
+    }, ...relatedNodes], width)
+  }
   const innerCount = relatedConcepts.length >= 7
     ? Math.min(4, Math.ceil(relatedConcepts.length / 2))
     : 0

@@ -55,21 +55,35 @@ export function TransitionOverlay({
   return (
     <div aria-hidden="true" className="transition-overlay">
       <motion.div
-        animate={
-          isMoving
-            ? { ...toPosition(world.target), opacity: 1 }
-            : { ...toPosition(world.target), opacity: 0 }
-        }
-        className="migrating-world-frame"
+        animate={{ ...toPosition(world.source), opacity: isMoving ? 0.38 : 0 }}
+        className="departing-world-frame"
         initial={{ ...toPosition(world.source), opacity: 1 }}
         transition={
           isMoving
-            ? { duration: 0.9, ease: [0.55, 0.02, 0.22, 1] }
-            : { duration: 0.38, ease: 'easeOut' }
+            ? { duration: 0.72, ease: 'easeOut' }
+            : { duration: 0.24, ease: 'easeOut' }
         }
+      />
+      <motion.div
+        animate={{
+          ...toPosition(world.target),
+          opacity:
+            phase === 'moving'
+              ? 0.055
+              : phase === 'dissolving'
+                ? 0.09
+                : 0,
+        }}
+        className="migrating-world-word"
+        initial={{ ...toPosition(world.target), opacity: 0 }}
+        transition={{
+          duration: phase === 'revealing' ? 0.44 : 0.7,
+          ease: 'easeOut',
+        }}
       >
-        <span>WORLD</span>
-        <small>世界 · THE HUMAN IN-BETWEEN</small>
+        <strong style={{ fontSize: world.target.height * 0.72 }}>WORLD</strong>
+        <span>世界</span>
+        <small>THE HUMAN IN-BETWEEN</small>
       </motion.div>
       {stages.map((stage) => {
         const { source, target } = geometry[stage]

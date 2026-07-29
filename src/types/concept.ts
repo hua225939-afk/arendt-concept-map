@@ -51,6 +51,108 @@ export type Relation = {
   tier?: 1 | 2
 }
 
+export type DetailTone = Stage | 'risk' | 'new' | 'neutral'
+
+export type RichTextSegment = {
+  text: string
+  tone?: DetailTone
+}
+
+export type RichText = RichTextSegment[]
+
+export type ArgumentNodeRole =
+  | 'core'
+  | 'arendt'
+  | 'author'
+  | 'other-theory'
+  | 'mechanism'
+  | 'my-reasoning'
+  | 'tension'
+  | 'conclusion'
+  | 'open-question'
+
+export type ArgumentNodeLevel = 'core' | 'primary' | 'secondary' | 'outcome'
+
+export type ArgumentTopology =
+  | 'layered'
+  | 'contrast'
+  | 'convergence'
+  | 'causal'
+  | 'feedback'
+  | 'fork-join'
+
+export type MindMapNode = {
+  id: string
+  title: string
+  detail?: string
+  tone?: DetailTone
+  emphasis?: boolean
+  role?: ArgumentNodeRole
+  level?: ArgumentNodeLevel
+  position?: {
+    column: number
+    row: number
+    span?: number
+  }
+}
+
+export type MindMapEdge = {
+  from: string
+  to: string
+  label?: string
+  tone?: DetailTone
+}
+
+export type ArgumentMapLayout = {
+  topology: ArgumentTopology
+  columns: number
+  rows: number
+}
+
+export type ConceptCaseImage = {
+  src?: string
+  alt: string
+  caption: string
+  sourceLabel: string
+  sourcePage?: string
+}
+
+export type ConceptDetailV2 = {
+  conceptAnalysis: RichText[]
+  originalStatement: {
+    quote: string
+    translation?: string
+    source: string
+  }
+  theoreticalPosition: {
+    label: string
+    weights: StageWeights
+    reason: string
+  }
+  argumentLogic: {
+    nodes: MindMapNode[]
+    edges: MindMapEdge[]
+    layout?: ArgumentMapLayout
+    keywords: Array<{ text: string; tone: DetailTone }>
+    footnotes?: Array<{ term: string; definition: string }>
+  }
+  personalReflection: {
+    question: string
+    nodes: MindMapNode[]
+    edges: MindMapEdge[]
+    layout?: ArgumentMapLayout
+    conclusion: RichText
+  }
+  caseAnalysis: Array<{
+    title: string
+    summary: string
+    correspondence: string
+    issue: string
+    image: ConceptCaseImage
+  }>
+  sources: string[]
+}
+
 type ConceptBase = {
   id: string
   labelEn: string
@@ -66,6 +168,7 @@ type ConceptBase = {
   visualizationHint: string
   sources: string[]
   relations: Relation[]
+  detailV2?: ConceptDetailV2
 }
 
 export type WorldDetail = {

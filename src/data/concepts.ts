@@ -1,5 +1,6 @@
 import type { Concept, StageWeights } from '../types/concept.ts'
 import { validateConcepts } from '../utils/validateConcepts.ts'
+import { conceptDetails } from './conceptDetails.ts'
 
 const pending = ['待核对']
 
@@ -831,6 +832,12 @@ export const concepts: Concept[] = [
     ],
   },
 ]
+
+for (const concept of concepts) {
+  const detail =
+    conceptDetails[concept.id as keyof typeof conceptDetails]
+  if (detail) concept.detailV2 = detail
+}
 
 validateConcepts(concepts)
 
