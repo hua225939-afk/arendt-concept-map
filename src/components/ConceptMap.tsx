@@ -41,6 +41,7 @@ import { TheoryAxis } from './TheoryAxis.tsx'
 import { getWorldFieldGeometry } from '../utils/worldFieldGeometry.ts'
 import { WorldField } from './WorldField.tsx'
 import { WorldFocusRelationLayer } from './WorldFocusRelationLayer.tsx'
+import { mapLegendDefinitions } from '../data/mapLegendDefinitions.ts'
 
 type ConceptMapProps = {
   concepts: readonly Concept[]
@@ -83,7 +84,7 @@ export function ConceptMap({
   const [nodes, setNodes] = useState<MapNode[]>(() => createMapNodes(concepts, 1100))
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity)
   const [isPositionTrackOpen, setIsPositionTrackOpen] = useState(true)
-  const [isNormativeDefinitionOpen, setIsNormativeDefinitionOpen] = useState(false)
+  const [openLegendDefinitionId, setOpenLegendDefinitionId] = useState<string | null>(null)
   const previousSelectedConceptIdRef = useRef<string | null>(null)
   const reducedMotion = useReducedMotion()
   const isFocusMode = selectedConceptId !== null
@@ -673,40 +674,63 @@ export function ConceptMap({
             POSITION TRAJECTORY <small>位置轨迹</small>
           </button>
         ))}
-      {!isFocusMode && <div className="map-legend" aria-label="节点、位置与权重颜色图例">
-        <span><i className="legend-dot legend-dot--foundation" />理论地基</span>
-        <span><i className="legend-field" />总体场域</span>
-        <span><i className="legend-dot legend-dot--concept" />重点概念</span>
-        <span><i className="legend-dot legend-dot--structural" />结构节点</span>
-        <span><i className="legend-dot legend-dot--reality" />现实常见位置</span>
-        <button
-          aria-controls="normative-state-definition"
-          aria-expanded={isNormativeDefinitionOpen}
-          className="map-legend__term"
-          onClick={() => setIsNormativeDefinitionOpen((isOpen) => !isOpen)}
-          type="button"
-        >
-          <i className="legend-dot legend-dot--normative" />
-          应然状态
-          <small aria-hidden="true">{isNormativeDefinitionOpen ? '−' : '+'}</small>
-        </button>
-        {isNormativeDefinitionOpen && (
-          <div
-            aria-labelledby="normative-state-definition-title"
-            className="map-legend__definition"
-            id="normative-state-definition"
-            role="region"
-          >
-            <strong id="normative-state-definition-title">
-              NORMATIVE STATE · 应然状态
-            </strong>
-            <p>
-              不是对未来的预测，也不是价值等级上的终点，而是依据概念分析提出的规范性方向：说明一个概念相较于现实常见位置，更应朝向哪些 Labor、Work、Action 条件，以及为什么需要这种转向。
-            </p>
-          </div>
-        )}
-        <span className="map-legend__weights">外环：<b>Labor</b><b>Work</b><b>Action</b></span>
-      </div>}
+      {!isFocusMode && (
+        <div className="map-legend" aria-label="节点、位置与权重颜色图例">
+          {mapLegendDefinitions.map((definition) => {
+            const isOpen = openLegendDefinitionId === definition.id
+            const definitionId = `map-legend-definition-${definition.id}`
+            const titleId = `${definitionId}-title`
+
+            return (
+              <div className="map-legend__item" key={definition.id}>
+                <button
+                  aria-controls={definitionId}
+                  aria-expanded={isOpen}
+                  className={`map-legend__term${definition.marker === 'weights' ? ' map-legend__weights' : ''}`}
+                  onClick={() => setOpenLegendDefinitionId(isOpen ? null : definition.id)}
+                  type="button"
+                >
+                  {definition.marker === 'field' ? (
+                    <i className="legend-field" />
+                  ) : definition.marker === 'weights' ? (
+                    <>
+                      <span>{definition.label}：</span>
+                      <b>Labor</b><b>Work</b><b>Action</b>
+                    </>
+                  ) : (
+                    <i className={`legend-dot legend-dot--${definition.marker}`} />
+                  )}
+                  {definition.marker !== 'weights' && definition.label}
+                  <small aria-hidden="true">{isOpen ? '−' : '+'}</small>
+                </button>
+                {isOpen && (
+                  <div
+                    aria-labelledby={titleId}
+                    className="map-legend__definition"
+                    id={definitionId}
+                    role="region"
+                  >
+                    <strong id={titleId}>
+                      {definition.titleEn} · {definition.label}
+                    </strong>
+                    <p>{definition.description}</p>
+                    {definition.details && (
+                      <dl>
+                        {definition.details.map((detail) => (
+                          <div key={detail.label}>
+                            <dt>{detail.label}</dt>
+                            <dd>{detail.description}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

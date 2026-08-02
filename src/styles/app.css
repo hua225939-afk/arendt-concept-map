@@ -1476,14 +1476,13 @@ a:focus-visible,
   line-height: 1;
 }
 
-.map-legend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 24px;
+.map-legend__item {
+  display: grid;
+  gap: 2px;
 }
 
 .map-legend__term {
+  width: 100%;
   display: inline-flex;
   gap: 8px;
   align-items: center;
@@ -1528,6 +1527,30 @@ a:focus-visible,
   color: #5d5549;
   font-size: 12px;
   line-height: 1.6;
+}
+
+.map-legend__definition dl {
+  display: grid;
+  gap: 6px;
+  margin: 9px 0 0;
+}
+
+.map-legend__definition dl div {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 8px;
+}
+
+.map-legend__definition dt {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+}
+
+.map-legend__definition dd {
+  margin: 0;
+  color: #5d5549;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .legend-dot {
@@ -1579,19 +1602,23 @@ a:focus-visible,
   font-weight: 500;
 }
 
+.map-legend__weights > span {
+  white-space: nowrap;
+}
+
 .map-legend__weights b + b {
   margin-left: 8px;
 }
 
-.map-legend__weights b:nth-child(1) {
+.map-legend__weights b:nth-of-type(1) {
   color: #a44d3b;
 }
 
-.map-legend__weights b:nth-child(2) {
+.map-legend__weights b:nth-of-type(2) {
   color: #3f6c60;
 }
 
-.map-legend__weights b:nth-child(3) {
+.map-legend__weights b:nth-of-type(3) {
   color: #4c579a;
 }
 
@@ -3668,11 +3695,6 @@ a:focus-visible,
     gap: 6px;
     padding: 8px 10px;
     font-size: 14px;
-  }
-
-  .map-legend > span {
-    gap: 7px;
-    min-height: 22px;
   }
 
   .map-legend__term {
