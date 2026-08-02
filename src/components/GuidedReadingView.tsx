@@ -2,13 +2,11 @@ import type { Concept } from '../types/concept.ts'
 
 const guideSteps: Array<{
   ids: string[]
-  title: string
-  summary: string
+  title?: string
+  summary?: string
 }> = [
   {
     ids: ['world'],
-    title: 'World',
-    summary: '共同活动得以展开的持久场域。',
   },
   {
     ids: ['labor'],
@@ -61,23 +59,29 @@ export function GuidedReadingView({
   conceptsById,
   onSelect,
 }: GuidedReadingViewProps) {
+  const world = conceptsById.get('world')
+
   return (
     <main className="guided-reading">
       <header className="page-header">
         <p className="page-header__eyebrow">Guided Reading · Nine Entries</p>
         <h1>从世界进入积极生活</h1>
         <p className="page-header__summary">
-          World 首先出现，因为它是理解 Labor、Work、Action
-          的总体场域；它不是时间上早于三种活动的社会发展阶段，也不是横向理论轴上的第四步。
+          {world?.arendtView[0]}
         </p>
       </header>
       <ol className="guided-reading__steps">
-        {guideSteps.map((step, index) => (
-          <li key={step.title}>
+        {guideSteps.map((step, index) => {
+          const primaryConcept = conceptsById.get(step.ids[0])
+          const title = step.title ?? primaryConcept?.labelEn ?? ''
+          const summary = step.summary ?? primaryConcept?.definition ?? ''
+
+          return (
+          <li key={title}>
             <span>{String(index + 1).padStart(2, '0')}</span>
             <div>
-              <h2>{step.title}</h2>
-              <p>{step.summary}</p>
+              <h2>{title}</h2>
+              <p>{summary}</p>
               <div>
                 {step.ids.map((id) => {
                   const concept = conceptsById.get(id)
@@ -96,7 +100,8 @@ export function GuidedReadingView({
               </div>
             </div>
           </li>
-        ))}
+          )
+        })}
       </ol>
     </main>
   )

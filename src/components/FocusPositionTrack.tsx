@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { NodeConcept, Stage, StageWeights } from '../types/concept.ts'
 
 const stages: Stage[] = ['labor', 'work', 'action']
@@ -46,9 +46,13 @@ function getWeightedPosition(
 
 type FocusPositionTrackProps = {
   concept: NodeConcept
+  onClose: () => void
 }
 
-export function FocusPositionTrack({ concept }: FocusPositionTrackProps) {
+export function FocusPositionTrack({
+  concept,
+  onClose,
+}: FocusPositionTrackProps) {
   const [isTrajectoryHovered, setIsTrajectoryHovered] = useState(false)
   const visibleStages = getVisibleStages(concept)
   const currentX = getWeightedPosition(
@@ -68,6 +72,19 @@ export function FocusPositionTrack({ concept }: FocusPositionTrackProps) {
       ) < 0.001,
   )
 
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      if (document.querySelector('.argument-map.is-expanded')) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      onClose()
+    }
+
+    window.addEventListener('keydown', handleEscape, true)
+    return () => window.removeEventListener('keydown', handleEscape, true)
+  }, [onClose])
+
   return (
     <section
       aria-label={`${concept.labelEn} positions: current, theoretical, and normative`}
@@ -76,8 +93,18 @@ export function FocusPositionTrack({ concept }: FocusPositionTrackProps) {
       onPointerLeave={() => setIsTrajectoryHovered(false)}
     >
       <div className="focus-position-track__heading">
-        <strong>POSITION TRAJECTORY</strong>
-        <span>位置轨迹</span>
+        <div>
+          <strong>POSITION TRAJECTORY</strong>
+          <span>位置轨迹</span>
+        </div>
+        <button
+          aria-label="关闭位置轨迹"
+          className="focus-position-track__close"
+          onClick={onClose}
+          type="button"
+        >
+          ×
+        </button>
       </div>
       <div className="focus-position-track__body">
         <div className="focus-position-track__row-labels">

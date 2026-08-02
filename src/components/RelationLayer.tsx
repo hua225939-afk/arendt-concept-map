@@ -17,6 +17,7 @@ type RelationLayerProps = {
   mapHeight: number
   hoveredRelationId: string | null
   onHoverRelation: (relationId: string | null) => void
+  emphasizeConnected?: boolean
   showInlineLabels: boolean
   minimumInlineLabelDistance?: number
   revealState?: MapRevealState
@@ -35,6 +36,7 @@ export function RelationLayer({
   mapHeight,
   hoveredRelationId,
   onHoverRelation,
+  emphasizeConnected = false,
   showInlineLabels,
   minimumInlineLabelDistance = 0,
   revealState = 'visible',
@@ -125,6 +127,16 @@ export function RelationLayer({
               y1={startY}
               y2={endY}
             />
+            {emphasizeConnected && isConnected && (
+              <line
+                aria-hidden="true"
+                className="relation__backdrop"
+                x1={startX}
+                x2={endX}
+                y1={startY}
+                y2={endY}
+              />
+            )}
             <line
               className="relation__line"
               markerEnd={`url(#relation-arrow-${semantic})`}
@@ -149,7 +161,13 @@ export function RelationLayer({
               isConnected &&
               !isInspected && (
               <g className="relation__label" transform={`translate(${midX} ${midY})`}>
-                <rect height="22" rx="11" width="84" x="-42" y="-11" />
+                <rect
+                  height={emphasizeConnected ? 30 : 22}
+                  rx={emphasizeConnected ? 15 : 11}
+                  width={emphasizeConnected ? 112 : 84}
+                  x={emphasizeConnected ? -56 : -42}
+                  y={emphasizeConnected ? -15 : -11}
+                />
                 <text dy="0.35em" textAnchor="middle">
                   {relationSemanticLabels[semantic]}
                 </text>

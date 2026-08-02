@@ -8,6 +8,7 @@ import {
   getStageWeightedX,
   createMapNodes,
   createFocusMapNodes,
+  createWorldFocusMapNodes,
   focusGraphHeight,
   stageAnchorRatios,
 } from './layoutConcepts.ts'
@@ -120,6 +121,69 @@ describe('createFocusMapNodes', () => {
           )
       }
     }
+  })
+
+  it('keeps a fixed-size selected node and removes neighbors in minimal mode', () => {
+    const freedom = concepts.find((concept) => concept.id === 'freedom')!
+    const action = concepts.find((concept) => concept.id === 'action')!
+    const nodes = createFocusMapNodes(
+      [freedom, action],
+      300,
+      freedom.id,
+      'minimal',
+    )
+
+    expect(nodes).toHaveLength(1)
+    expect(nodes[0].conceptId).toBe('freedom')
+    expect(nodes[0].radius).toBe(78)
+    expect(nodes[0].x).toBe(150)
+  })
+
+  it('limits compact mode to three related nodes', () => {
+    const nodeConcepts = concepts.filter(isNodeConcept)
+    const selected = nodeConcepts[0]
+    const nodes = createFocusMapNodes(
+      nodeConcepts,
+      520,
+      selected.id,
+      'compact',
+    )
+
+    expect(nodes).toHaveLength(4)
+    expect(nodes[0].conceptId).toBe(selected.id)
+  })
+})
+
+describe('createWorldFocusMapNodes', () => {
+  it('uses a five-node world-building layout without a World node', () => {
+    const nodes = createWorldFocusMapNodes(concepts, 800)
+    const byId = new Map(nodes.map((node) => [node.conceptId, node]))
+
+    expect(nodes.map((node) => node.conceptId)).toEqual([
+      'labor',
+      'work',
+      'action',
+      'fabrication',
+      'common-world',
+    ])
+    expect(byId.has('world')).toBe(false)
+    expect(byId.get('labor')!.x).toBeLessThan(byId.get('work')!.x)
+    expect(byId.get('work')!.x).toBeLessThan(byId.get('action')!.x)
+    expect(byId.get('fabrication')!.y).toBeLessThan(byId.get('work')!.y)
+    expect(byId.get('common-world')!.y).toBeLessThan(byId.get('action')!.y)
+    expect(byId.get('labor')!.radius * 2).toBeGreaterThanOrEqual(112)
+    expect(byId.get('labor')!.radius * 2).toBeLessThanOrEqual(128)
+    expect(byId.get('fabrication')!.radius * 2).toBeGreaterThanOrEqual(96)
+    expect(byId.get('fabrication')!.radius * 2).toBeLessThanOrEqual(112)
+  })
+
+  it('keeps minimal World focus free of circular nodes', () => {
+    expect(createWorldFocusMapNodes(
+      concepts,
+      300,
+      undefined,
+      'minimal',
+    )).toEqual([])
   })
 })
 

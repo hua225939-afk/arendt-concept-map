@@ -1,7 +1,7 @@
 import type { SimulationNodeDatum } from 'd3'
 import type { RelationType } from './concept.ts'
 
-export type ViewMode = 'map' | 'guide' | 'list'
+export type ViewMode = 'map' | 'guide' | 'list' | 'conclusion'
 
 export type RelationSemantic =
   | 'foundation-condition'

@@ -14,8 +14,8 @@ import {
   type ZoomBehavior,
   type ZoomTransform,
 } from 'd3'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useReducedMotion } from 'motion/react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { TransitionAnchorCallbacks } from './transition/PageTransitionController.tsx'
 import {
   isNodeConcept,
@@ -25,9 +25,12 @@ import type { MapEdge, MapNode } from '../types/map.ts'
 import {
   createFocusMapNodes,
   createMapNodes,
+  createWorldFocusMapNodes,
+  type FocusLayoutDensity,
   focusGraphHeight,
   getRelatedIds,
   mapHeight,
+  worldFocusGraphHeight,
 } from '../utils/layoutConcepts.ts'
 import { ConceptNode, type MapRevealState } from './ConceptNode.tsx'
 import { ConceptTooltip } from './ConceptTooltip.tsx'
@@ -37,6 +40,8 @@ import { FocusPositionTrack } from './FocusPositionTrack.tsx'
 import { TheoryAxis } from './TheoryAxis.tsx'
 import { getWorldFieldGeometry } from '../utils/worldFieldGeometry.ts'
 import { WorldField } from './WorldField.tsx'
+import { WorldFocusRelationLayer } from './WorldFocusRelationLayer.tsx'
+import { mapLegendDefinitions } from '../data/mapLegendDefinitions.ts'
 
 type ConceptMapProps = {
   concepts: readonly Concept[]
@@ -78,9 +83,17 @@ export function ConceptMap({
   const [width, setWidth] = useState(1100)
   const [nodes, setNodes] = useState<MapNode[]>(() => createMapNodes(concepts, 1100))
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity)
+  const [isPositionTrackOpen, setIsPositionTrackOpen] = useState(true)
+  const [openLegendDefinitionId, setOpenLegendDefinitionId] = useState<string | null>(null)
+  const previousSelectedConceptIdRef = useRef<string | null>(null)
   const reducedMotion = useReducedMotion()
   const isFocusMode = selectedConceptId !== null
   const isWorldFocus = selectedConceptId === 'world'
+  const focusDensity: FocusLayoutDensity = width >= 720
+    ? 'normal'
+    : width >= 420
+      ? 'compact'
+      : 'minimal'
   const activeId = selectedConceptId ?? hoveredConceptId
   const nodeConcepts = useMemo(
     () => concepts.filter(isNodeConcept),
@@ -89,27 +102,64 @@ export function ConceptMap({
   const relatedIds = useMemo(
     () => {
       if (hoveredConceptId === 'world' && !selectedConceptId) {
-        return new Set(['labor', 'work', 'action', 'common-world'])
+        return new Set([
+          'labor',
+          'work',
+          'action',
+          'fabrication',
+          'common-world',
+        ])
       }
       return getRelatedIds(activeId, edges, activeId === 'world' ? 1 : 'all')
     },
     [activeId, edges, hoveredConceptId, selectedConceptId],
   )
   const visibleConcepts = useMemo(
-    () => isWorldFocus
-      ? nodeConcepts.filter(
-          (concept) =>
-            concept.kind === 'foundation' || relatedIds.has(concept.id),
+    () => {
+      if (isWorldFocus) {
+        if (focusDensity === 'minimal') return []
+        const compactIds = new Set(['labor', 'work', 'action'])
+        return nodeConcepts.filter((concept) =>
+          focusDensity === 'compact'
+            ? compactIds.has(concept.id)
+            : concept.kind === 'foundation' || relatedIds.has(concept.id),
         )
-      : isFocusMode
-      ? concepts.filter(
-          (concept) =>
-            isNodeConcept(concept) &&
-            (concept.id === selectedConceptId || relatedIds.has(concept.id)),
-        )
-      : nodeConcepts,
+      }
+      if (!isFocusMode) return nodeConcepts
+
+      const selected = concepts.find(
+        (concept) => concept.id === selectedConceptId && isNodeConcept(concept),
+      )
+      if (!selected || !isNodeConcept(selected)) return []
+      if (focusDensity === 'minimal') return [selected]
+
+      const related = concepts.filter(
+        (concept): concept is typeof selected =>
+          isNodeConcept(concept) && relatedIds.has(concept.id),
+      )
+      if (focusDensity === 'compact') {
+        const kindPriority = { foundation: 0, structural: 1, concept: 2 }
+        related.sort((first, second) => {
+          const firstEdge = edges.find((edge) =>
+            (edge.sourceId === selectedConceptId && edge.targetId === first.id) ||
+            (edge.targetId === selectedConceptId && edge.sourceId === first.id),
+          )
+          const secondEdge = edges.find((edge) =>
+            (edge.sourceId === selectedConceptId && edge.targetId === second.id) ||
+            (edge.targetId === selectedConceptId && edge.sourceId === second.id),
+          )
+          return (firstEdge?.tier ?? 1) - (secondEdge?.tier ?? 1) ||
+            kindPriority[first.kind] - kindPriority[second.kind] ||
+            first.index - second.index
+        })
+        return [selected, ...related.slice(0, 3)]
+      }
+      return [selected, ...related]
+    },
     [
       concepts,
+      edges,
+      focusDensity,
       isFocusMode,
       isWorldFocus,
       nodeConcepts,
@@ -117,18 +167,25 @@ export function ConceptMap({
       selectedConceptId,
     ],
   )
+  const visibleConceptIds = useMemo(
+    () => new Set(visibleConcepts.map((concept) => concept.id)),
+    [visibleConcepts],
+  )
   const visibleEdges = useMemo(
     () => isWorldFocus
       ? edges.filter(
           (edge) =>
             (edge.sourceId === 'world' || edge.targetId === 'world') &&
-            (edge.tier ?? 1) === 1,
+            (edge.tier ?? 1) === 1 &&
+            visibleConceptIds.has(
+              edge.sourceId === 'world' ? edge.targetId : edge.sourceId,
+            ),
         )
       : isFocusMode
       ? edges.filter(
           (edge) =>
-            edge.sourceId === selectedConceptId ||
-            edge.targetId === selectedConceptId,
+            (edge.sourceId === selectedConceptId && visibleConceptIds.has(edge.targetId)) ||
+            (edge.targetId === selectedConceptId && visibleConceptIds.has(edge.sourceId)),
         )
       : activeId && activeId !== 'world'
         ? edges.filter(
@@ -141,15 +198,16 @@ export function ConceptMap({
         : edges.filter(
             (edge) => edge.sourceId !== 'world' && edge.targetId !== 'world',
           ),
-    [activeId, edges, isFocusMode, isWorldFocus, selectedConceptId],
-  )
-  const visibleConceptIds = useMemo(
-    () => new Set(visibleConcepts.map((concept) => concept.id)),
-    [visibleConcepts],
+    [activeId, edges, isFocusMode, isWorldFocus, selectedConceptId, visibleConceptIds],
   )
   const worldFieldGeometry = useMemo(
-    () => getWorldFieldGeometry(width, mapHeight),
-    [width],
+    () =>
+      getWorldFieldGeometry(
+        width,
+        isWorldFocus ? worldFocusGraphHeight : mapHeight,
+        isWorldFocus,
+      ),
+    [isWorldFocus, width],
   )
   const nodesById = useMemo(() => {
     const map = new Map(
@@ -177,14 +235,24 @@ export function ConceptMap({
     ? conceptsById.get(selectedConceptId)
     : null
 
+  useEffect(() => {
+    const previousId = previousSelectedConceptIdRef.current
+    const entersNodeFocus = Boolean(
+      selectedConceptId &&
+      selectedNodeConcept &&
+      isNodeConcept(selectedNodeConcept) &&
+      (previousId === null || previousId === 'world'),
+    )
+    if (entersNodeFocus) setIsPositionTrackOpen(true)
+    previousSelectedConceptIdRef.current = selectedConceptId
+  }, [selectedConceptId, selectedNodeConcept])
+
   useLayoutEffect(() => {
     const element = containerRef.current
     if (!element) return
 
     const observer = new ResizeObserver(([entry]) => {
-      setWidth(
-        Math.max(isFocusMode ? 560 : 720, Math.round(entry.contentRect.width)),
-      )
+      setWidth(Math.max(220, Math.round(entry.contentRect.width)))
     })
     observer.observe(element)
     return () => observer.disconnect()
@@ -192,31 +260,14 @@ export function ConceptMap({
 
   useLayoutEffect(() => {
     const nextNodes = isWorldFocus
-      ? createMapNodes(nodeConcepts, width).filter((node) =>
-          visibleConceptIds.has(node.conceptId),
-        ).map((node) => {
-          if (node.conceptId === 'fabrication') {
-            return {
-              ...node,
-              targetX: width * 0.39,
-              targetY: 440,
-              x: width * 0.39,
-              y: 440,
-            }
-          }
-          if (node.conceptId === 'common-world') {
-            return {
-              ...node,
-              targetX: width * 0.66,
-              targetY: 440,
-              x: width * 0.66,
-              y: 440,
-            }
-          }
-          return node
-        })
+      ? createWorldFocusMapNodes(
+          visibleConcepts,
+          width,
+          worldFocusGraphHeight,
+          focusDensity,
+        )
       : isFocusMode && selectedConceptId
-      ? createFocusMapNodes(visibleConcepts, width, selectedConceptId)
+      ? createFocusMapNodes(visibleConcepts, width, selectedConceptId, focusDensity)
       : createMapNodes(visibleConcepts, width)
     if (isFocusMode) {
       simulationRef.current?.stop()
@@ -255,20 +306,28 @@ export function ConceptMap({
       .force(
         'collide',
         forceCollide<MapNode>((node) => node.collisionRadius)
-          .strength(1)
-          .iterations(2),
+          .strength(0.9)
+          .iterations(1),
       )
       .alpha(0.9)
       .alphaDecay(0.06)
+      .velocityDecay(0.58)
     simulationRef.current = simulation
 
     let frameId = 0
+    const renderSimulationFrame = () => {
+      if (frameId) return
+      frameId = window.requestAnimationFrame(() => {
+        frameId = 0
+        setNodes([...nextNodes])
+      })
+    }
     if (reducedMotion) {
       simulation.stop()
       for (let index = 0; index < 180; index += 1) simulation.tick()
-      frameId = window.requestAnimationFrame(() => setNodes([...nextNodes]))
+      renderSimulationFrame()
     } else {
-      simulation.on('tick', () => setNodes([...nextNodes]))
+      simulation.on('tick', renderSimulationFrame)
     }
 
     return () => {
@@ -286,6 +345,7 @@ export function ConceptMap({
     visibleEdges,
     width,
     isWorldFocus,
+    focusDensity,
   ])
 
   useLayoutEffect(() => {
@@ -325,7 +385,9 @@ export function ConceptMap({
 
     const behavior = drag<SVGGElement, MapNode>()
       .on('start', (event: D3DragEvent<SVGGElement, MapNode, MapNode>, node) => {
-        if (!event.active) simulation.alphaTarget(0.18).restart()
+        if (!event.active) simulation.alphaTarget(0.08).restart()
+        node.vx = 0
+        node.vy = 0
         node.fx = node.x
         node.fy = node.y
       })
@@ -345,6 +407,8 @@ export function ConceptMap({
       })
       .on('end', (event: D3DragEvent<SVGGElement, MapNode, MapNode>, node) => {
         if (!event.active) simulation.alphaTarget(0)
+        node.vx = 0
+        node.vy = 0
         if (conceptsById.get(node.conceptId)?.kind === 'foundation') {
           node.fx = node.targetX
           node.fy = node.targetY
@@ -417,6 +481,7 @@ export function ConceptMap({
         'concept-map',
         isFocusMode ? 'concept-map--focus' : '',
         isWorldFocus ? 'concept-map--world-focus' : '',
+        isFocusMode ? `concept-map--focus-${focusDensity}` : '',
         `concept-map--reveal-${revealState}`,
       ].filter(Boolean).join(' ')}
       onPointerCancel={() => {
@@ -468,14 +533,19 @@ export function ConceptMap({
         data-zoom-transform={transform.toString()}
         ref={svgRef}
         role="group"
-        viewBox={`0 0 ${width} ${isFocusMode && !isWorldFocus ? focusGraphHeight : mapHeight}`}
+        viewBox={`0 0 ${width} ${
+          isWorldFocus
+            ? worldFocusGraphHeight
+            : isFocusMode
+              ? focusGraphHeight
+              : mapHeight
+        }`}
       >
         <g transform={(isFocusMode ? zoomIdentity : transform).toString()}>
           <WorldField
             geometry={worldFieldGeometry}
             isActive={activeId === 'world'}
             isHovered={hoveredConceptId === 'world'}
-            layer="frame"
             onHover={onHover}
             onSelect={onSelect}
             revealState={revealState}
@@ -484,65 +554,84 @@ export function ConceptMap({
           {!isFocusMode && (
             <TheoryAxis revealState={revealState} width={width} />
           )}
-          <RelationLayer
-            activeId={activeId}
-            conceptsById={conceptsById}
-            edges={visibleEdges}
-            hoveredRelationId={hoveredRelationId}
-            mapHeight={isFocusMode && !isWorldFocus ? focusGraphHeight : mapHeight}
-            mapWidth={width}
-            nodesById={nodesById}
-            onHoverRelation={onHoverRelation}
-            showInlineLabels={!isWorldFocus}
-            minimumInlineLabelDistance={
-              isFocusMode && !isWorldFocus ? 225 : 0
-            }
-            revealState={revealState}
-          />
+          {isWorldFocus ? (
+            <WorldFocusRelationLayer
+              conceptsById={conceptsById}
+              edges={visibleEdges}
+              geometry={worldFieldGeometry}
+              hoveredConceptId={hoveredConceptId}
+              hoveredRelationId={hoveredRelationId}
+              mapHeight={worldFocusGraphHeight}
+              nodesById={nodesById}
+              onHoverRelation={onHoverRelation}
+              showLabels={focusDensity === 'normal'}
+            />
+          ) : (
+            <RelationLayer
+              activeId={activeId}
+              conceptsById={conceptsById}
+              edges={visibleEdges}
+              hoveredRelationId={hoveredRelationId}
+              mapHeight={isFocusMode ? focusGraphHeight : mapHeight}
+              mapWidth={width}
+              nodesById={nodesById}
+              onHoverRelation={onHoverRelation}
+              emphasizeConnected={isFocusMode}
+              showInlineLabels={!isFocusMode || focusDensity === 'normal'}
+              minimumInlineLabelDistance={isFocusMode ? 225 : 0}
+              revealState={revealState}
+            />
+          )}
           <g className="node-layer">
-            {nodes.filter((node) => visibleConceptIds.has(node.conceptId)).map((node, revealIndex) => {
-              const concept = conceptsById.get(node.conceptId)
-              if (!concept || !isNodeConcept(concept)) return null
-              const isActive = activeId === concept.id
-              const isDimmed = isWorldFocus
-                ? concept.kind !== 'foundation'
-                : !isFocusMode && activeId
-                  ? !isActive && !relatedIds.has(concept.id)
-                  : false
+            <AnimatePresence custom={isWorldFocus} initial={false}>
+              {nodes.filter((node) => visibleConceptIds.has(node.conceptId)).map((node, revealIndex) => {
+                const concept = conceptsById.get(node.conceptId)
+                if (!concept || !isNodeConcept(concept)) return null
+                const isActive = activeId === concept.id
+                const isDimmed = isWorldFocus
+                  ? false
+                  : !isFocusMode && activeId
+                    ? !isActive && !relatedIds.has(concept.id)
+                    : false
 
-              return (
-                <ConceptNode
-                  concept={concept}
-                  isDimmed={isDimmed}
-                  isHovered={hoveredConceptId === concept.id}
-                  isRelated={relatedIds.has(concept.id)}
-                  isSelected={selectedConceptId === concept.id}
-                  isFocusMode={isFocusMode}
-                  key={concept.id}
-                  node={node}
-                  onHover={onHover}
-                  onNavigate={navigateNode}
-                  onSelect={onSelect}
-                  revealIndex={revealIndex}
-                  revealState={revealState}
-                  transitionAnchorRef={
-                    concept.kind === 'foundation'
-                      ? transitionAnchorRefs?.[concept.primaryStage]
-                      : undefined
-                  }
-                />
-              )
-            })}
+                return (
+                  <motion.g
+                    animate={{ opacity: 1 }}
+                    custom={isWorldFocus}
+                    exit="exit"
+                    initial={{ opacity: 0 }}
+                    key={concept.id}
+                    transition={{ duration: reducedMotion ? 0 : 0.24 }}
+                    variants={{
+                      exit: (enteringWorldFocus: boolean) => ({
+                        opacity: enteringWorldFocus ? 0 : 1,
+                      }),
+                    }}
+                  >
+                    <ConceptNode
+                      concept={concept}
+                      isDimmed={isDimmed}
+                      isHovered={hoveredConceptId === concept.id}
+                      isRelated={relatedIds.has(concept.id)}
+                      isSelected={selectedConceptId === concept.id}
+                      isFocusMode={isFocusMode}
+                      node={node}
+                      onHover={onHover}
+                      onNavigate={navigateNode}
+                      onSelect={onSelect}
+                      revealIndex={revealIndex}
+                      revealState={revealState}
+                      transitionAnchorRef={
+                        concept.kind === 'foundation'
+                          ? transitionAnchorRefs?.[concept.primaryStage]
+                          : undefined
+                      }
+                    />
+                  </motion.g>
+                )
+              })}
+            </AnimatePresence>
           </g>
-          <WorldField
-            geometry={worldFieldGeometry}
-            isActive={activeId === 'world'}
-            isHovered={hoveredConceptId === 'world'}
-            layer="label"
-            onHover={onHover}
-            onSelect={onSelect}
-            revealState={revealState}
-          />
           {!isFocusMode && (
             <PositionTrajectoryLayer
               concepts={nodeConcepts}
@@ -568,21 +657,80 @@ export function ConceptMap({
       {isFocusMode &&
         selectedConceptId &&
         selectedNodeConcept &&
-        isNodeConcept(selectedNodeConcept) && (
+        isNodeConcept(selectedNodeConcept) &&
+        (isPositionTrackOpen ? (
         <FocusPositionTrack
           concept={selectedNodeConcept}
           key={selectedConceptId}
+          onClose={() => setIsPositionTrackOpen(false)}
         />
+        ) : (
+          <button
+            aria-label="打开位置轨迹"
+            className="focus-position-track__launcher"
+            onClick={() => setIsPositionTrackOpen(true)}
+            type="button"
+          >
+            POSITION TRAJECTORY <small>位置轨迹</small>
+          </button>
+        ))}
+      {!isFocusMode && (
+        <div className="map-legend" aria-label="节点、位置与权重颜色图例">
+          {mapLegendDefinitions.map((definition) => {
+            const isOpen = openLegendDefinitionId === definition.id
+            const definitionId = `map-legend-definition-${definition.id}`
+            const titleId = `${definitionId}-title`
+
+            return (
+              <div className="map-legend__item" key={definition.id}>
+                <button
+                  aria-controls={definitionId}
+                  aria-expanded={isOpen}
+                  className={`map-legend__term${definition.marker === 'weights' ? ' map-legend__weights' : ''}`}
+                  onClick={() => setOpenLegendDefinitionId(isOpen ? null : definition.id)}
+                  type="button"
+                >
+                  {definition.marker === 'field' ? (
+                    <i className="legend-field" />
+                  ) : definition.marker === 'weights' ? (
+                    <>
+                      <span>{definition.label}：</span>
+                      <b>Labor</b><b>Work</b><b>Action</b>
+                    </>
+                  ) : (
+                    <i className={`legend-dot legend-dot--${definition.marker}`} />
+                  )}
+                  {definition.marker !== 'weights' && definition.label}
+                  <small aria-hidden="true">{isOpen ? '−' : '+'}</small>
+                </button>
+                {isOpen && (
+                  <div
+                    aria-labelledby={titleId}
+                    className="map-legend__definition"
+                    id={definitionId}
+                    role="region"
+                  >
+                    <strong id={titleId}>
+                      {definition.titleEn} · {definition.label}
+                    </strong>
+                    <p>{definition.description}</p>
+                    {definition.details && (
+                      <dl>
+                        {definition.details.map((detail) => (
+                          <div key={detail.label}>
+                            <dt>{detail.label}</dt>
+                            <dd>{detail.description}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
       )}
-      {!isFocusMode && <div className="map-legend" aria-label="节点、位置与权重颜色图例">
-        <span><i className="legend-dot legend-dot--foundation" />理论地基</span>
-        <span><i className="legend-field" />总体场域</span>
-        <span><i className="legend-dot legend-dot--concept" />重点概念</span>
-        <span><i className="legend-dot legend-dot--structural" />结构节点</span>
-        <span><i className="legend-dot legend-dot--reality" />现实常见位置</span>
-        <span><i className="legend-dot legend-dot--normative" />应然方向</span>
-        <span className="map-legend__weights">外环：<b>Labor</b><b>Work</b><b>Action</b></span>
-      </div>}
     </div>
   )
 }

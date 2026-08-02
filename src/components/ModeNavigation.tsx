@@ -24,6 +24,12 @@ const modes: Array<{
     labelZh: '导读模式',
     description: '沿九个问题理解世界与积极生活',
   },
+  {
+    id: 'conclusion',
+    labelEn: 'EPILOGUE',
+    labelZh: '结语',
+    description: '看见世界如何被建造、维持与瓦解',
+  },
 ]
 
 type ModeNavigationProps = {
