@@ -4,6 +4,7 @@ import { ConceptDetailPanel } from './components/ConceptDetailPanel.tsx'
 import { FocusSplitLayout } from './components/FocusSplitLayout.tsx'
 import { ConceptListView } from './components/ConceptListView.tsx'
 import { ConceptMap } from './components/ConceptMap.tsx'
+import { ConclusionView } from './components/ConclusionView.tsx'
 import { GuidedReadingView } from './components/GuidedReadingView.tsx'
 import { LandingPage } from './components/landing/LandingPage.tsx'
 import { ModeNavigation } from './components/ModeNavigation.tsx'
@@ -27,7 +28,10 @@ function readHash(): HashState {
   if (
     !rawMode ||
     rawMode === 'home' ||
-    (rawMode !== 'map' && rawMode !== 'list' && rawMode !== 'guide')
+    (rawMode !== 'map' &&
+      rawMode !== 'list' &&
+      rawMode !== 'guide' &&
+      rawMode !== 'conclusion')
   ) {
     return {
       page: 'home',
@@ -37,7 +41,13 @@ function readHash(): HashState {
   }
 
   const requestedMode: ViewMode =
-    rawMode === 'list' ? 'list' : rawMode === 'guide' ? 'guide' : 'map'
+    rawMode === 'list'
+      ? 'list'
+      : rawMode === 'guide'
+        ? 'guide'
+        : rawMode === 'conclusion'
+          ? 'conclusion'
+          : 'map'
   const candidateId = rawValue ? decodeURIComponent(rawValue) : null
   const selectedConceptId =
     candidateId && conceptsById.has(candidateId) ? candidateId : null
@@ -294,6 +304,16 @@ function App() {
                         conceptsById={conceptsById}
                         onSelect={selectConcept}
                       />
+                    </motion.div>
+                  ) : mode === 'conclusion' ? (
+                    <motion.div
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: reducedMotion ? 0 : 8 }}
+                      initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }}
+                      key="conclusion"
+                      transition={{ duration: reducedMotion ? 0 : 0.2 }}
+                    >
+                      <ConclusionView onSelect={selectConcept} />
                     </motion.div>
                   ) : (
                     <motion.main
