@@ -83,6 +83,7 @@ export function ConceptMap({
   const [nodes, setNodes] = useState<MapNode[]>(() => createMapNodes(concepts, 1100))
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity)
   const [isPositionTrackOpen, setIsPositionTrackOpen] = useState(true)
+  const [isNormativeDefinitionOpen, setIsNormativeDefinitionOpen] = useState(false)
   const previousSelectedConceptIdRef = useRef<string | null>(null)
   const reducedMotion = useReducedMotion()
   const isFocusMode = selectedConceptId !== null
@@ -304,20 +305,28 @@ export function ConceptMap({
       .force(
         'collide',
         forceCollide<MapNode>((node) => node.collisionRadius)
-          .strength(1)
-          .iterations(2),
+          .strength(0.9)
+          .iterations(1),
       )
       .alpha(0.9)
       .alphaDecay(0.06)
+      .velocityDecay(0.58)
     simulationRef.current = simulation
 
     let frameId = 0
+    const renderSimulationFrame = () => {
+      if (frameId) return
+      frameId = window.requestAnimationFrame(() => {
+        frameId = 0
+        setNodes([...nextNodes])
+      })
+    }
     if (reducedMotion) {
       simulation.stop()
       for (let index = 0; index < 180; index += 1) simulation.tick()
-      frameId = window.requestAnimationFrame(() => setNodes([...nextNodes]))
+      renderSimulationFrame()
     } else {
-      simulation.on('tick', () => setNodes([...nextNodes]))
+      simulation.on('tick', renderSimulationFrame)
     }
 
     return () => {
@@ -375,7 +384,9 @@ export function ConceptMap({
 
     const behavior = drag<SVGGElement, MapNode>()
       .on('start', (event: D3DragEvent<SVGGElement, MapNode, MapNode>, node) => {
-        if (!event.active) simulation.alphaTarget(0.18).restart()
+        if (!event.active) simulation.alphaTarget(0.08).restart()
+        node.vx = 0
+        node.vy = 0
         node.fx = node.x
         node.fy = node.y
       })
@@ -395,6 +406,8 @@ export function ConceptMap({
       })
       .on('end', (event: D3DragEvent<SVGGElement, MapNode, MapNode>, node) => {
         if (!event.active) simulation.alphaTarget(0)
+        node.vx = 0
+        node.vy = 0
         if (conceptsById.get(node.conceptId)?.kind === 'foundation') {
           node.fx = node.targetX
           node.fy = node.targetY
@@ -562,6 +575,7 @@ export function ConceptMap({
               mapWidth={width}
               nodesById={nodesById}
               onHoverRelation={onHoverRelation}
+              emphasizeConnected={isFocusMode}
               showInlineLabels={!isFocusMode || focusDensity === 'normal'}
               minimumInlineLabelDistance={isFocusMode ? 225 : 0}
               revealState={revealState}
@@ -665,7 +679,32 @@ export function ConceptMap({
         <span><i className="legend-dot legend-dot--concept" />重点概念</span>
         <span><i className="legend-dot legend-dot--structural" />结构节点</span>
         <span><i className="legend-dot legend-dot--reality" />现实常见位置</span>
-        <span><i className="legend-dot legend-dot--normative" />应然方向</span>
+        <button
+          aria-controls="normative-state-definition"
+          aria-expanded={isNormativeDefinitionOpen}
+          className="map-legend__term"
+          onClick={() => setIsNormativeDefinitionOpen((isOpen) => !isOpen)}
+          type="button"
+        >
+          <i className="legend-dot legend-dot--normative" />
+          应然状态
+          <small aria-hidden="true">{isNormativeDefinitionOpen ? '−' : '+'}</small>
+        </button>
+        {isNormativeDefinitionOpen && (
+          <div
+            aria-labelledby="normative-state-definition-title"
+            className="map-legend__definition"
+            id="normative-state-definition"
+            role="region"
+          >
+            <strong id="normative-state-definition-title">
+              NORMATIVE STATE · 应然状态
+            </strong>
+            <p>
+              不是对未来的预测，也不是价值等级上的终点，而是依据概念分析提出的规范性方向：说明一个概念相较于现实常见位置，更应朝向哪些 Labor、Work、Action 条件，以及为什么需要这种转向。
+            </p>
+          </div>
+        )}
         <span className="map-legend__weights">外环：<b>Labor</b><b>Work</b><b>Action</b></span>
       </div>}
     </div>

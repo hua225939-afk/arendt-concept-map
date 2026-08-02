@@ -860,6 +860,13 @@ a:focus-visible,
   stroke-dasharray: var(--relation-dash, none);
 }
 
+.relation__backdrop {
+  stroke: rgb(255 252 244 / 88%);
+  stroke-width: 6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
 .relation__reveal-line {
   fill: none;
   stroke: var(--relation-color);
@@ -1376,13 +1383,25 @@ a:focus-visible,
   stroke-width: 18;
 }
 
+.concept-map--focus:not(.concept-map--world-focus) .relation.is-active {
+  opacity: 1;
+}
+
+.concept-map--focus:not(.concept-map--world-focus) .relation.is-active .relation__line {
+  stroke-width: 2.25;
+}
+
 .concept-map--focus:not(.concept-map--world-focus) .relation__label text {
-  font-size: 11px;
+  fill: #302b24;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .concept-map--focus:not(.concept-map--world-focus) .relation__label rect {
-  fill: rgb(255 253 248 / 92%);
+  fill: rgb(255 253 248 / 98%);
+  stroke: #746a5b;
+  stroke-width: 1.25;
+  filter: drop-shadow(0 2px 3px rgb(54 46 35 / 20%));
 }
 
 .concept-map--focus:not(.concept-map--world-focus) .map-popover p {
@@ -1462,6 +1481,53 @@ a:focus-visible,
   align-items: center;
   gap: 8px;
   min-height: 24px;
+}
+
+.map-legend__term {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.map-legend__term small {
+  margin-left: auto;
+  color: #746839;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.map-legend__term:hover,
+.map-legend__term:focus-visible {
+  color: #302b24;
+}
+
+.map-legend__definition {
+  box-sizing: border-box;
+  width: min(292px, calc(100vw - 60px));
+  margin-top: 2px;
+  padding: 10px 0 2px;
+  border-top: 1px solid rgb(91 74 58 / 20%);
+}
+
+.map-legend__definition strong {
+  color: #463f33;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.map-legend__definition p {
+  margin: 7px 0 0;
+  color: #5d5549;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .legend-dot {
@@ -3605,6 +3671,11 @@ a:focus-visible,
   }
 
   .map-legend > span {
+    gap: 7px;
+    min-height: 22px;
+  }
+
+  .map-legend__term {
     gap: 7px;
     min-height: 22px;
   }
